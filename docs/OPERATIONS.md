@@ -68,14 +68,21 @@ python -B -X utf8 tools\gametest_report.py `
   run\TEST-gametest.xml run\latest.log `
   --output run\GAME_TEST_REPORT.json
 
+# Run the external task and normalize the evidence even when Gradle fails.
+python -B -X utf8 tools\run_gametest.py `
+  --input run\latest.log `
+  --output run\GAME_TEST_REPORT.json `
+  -- gradle runGameTestServer
+
 python -B -X utf8 tools\release_receipt.py create `
   work\volt-02 `
   work\volt-02\RELEASE_RECEIPT.json `
   --export-dir work\volt-02\export `
-  --gamecheck work\volt-02\run\GAME_TEST_REPORT.json
+  --gamecheck work\volt-02\run\GAME_TEST_REPORT.json `
+  --require-gamecheck-pass
 ```
 
-A failed test makes the report command exit with code `1`, so it can be used as a CI gate. A report containing only skipped tests has status `SKIP` and exits successfully for workflows that allow an unavailable optional suite. The portable report format is described in [`gametest_report.schema.json`](gametest_report.schema.json).
+A failed test makes the report command exit with code `1`, so it can be used as a CI gate. The `run_gametest.py` wrapper executes the command with an argument list, then reads the configured evidence files and writes the normalized report. A failed external command still gets a report attempt, and its non-zero exit code is preserved. A report containing only skipped tests has status `SKIP` and exits successfully for workflows that allow an unavailable optional suite. The portable report format is described in [`gametest_report.schema.json`](gametest_report.schema.json).
 
 ## Release receipts
 
@@ -107,3 +114,5 @@ python -B -X utf8 tools\replay_receipt.py work\volt-02\RELEASE_RECEIPT.json
 ```
 
 The portable format is described in [`release_receipt.schema.json`](release_receipt.schema.json). Paths in a receipt are absolute paths captured on the machine that created it. Copying a receipt to another machine requires copying the referenced artifacts to the same paths or adapting the paths and regenerating the receipt. A changed artifact or changed receipt content causes verification to fail.
+
+Pass `--require-gamecheck-pass` when a release must have a successful GameTest report. The flag requires `--gamecheck` and checks the report JSON before writing the receipt. `PASS` is accepted. `FAIL`, `SKIP`, malformed JSON, and a missing `status` field stop receipt creation. Omitting the flag keeps the previous behavior and records the report without enforcing its status.

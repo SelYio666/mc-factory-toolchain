@@ -83,6 +83,15 @@ def _read_json(path: Path) -> dict:
     return value
 
 
+def _require_gamecheck_pass(path: Path) -> None:
+    report = _read_json(path)
+    if report.get("status") != "PASS":
+        raise ReceiptError(
+            "GameTest report status must be PASS when "
+            f"--require-gamecheck-pass is used: {report.get('status')!r}"
+        )
+
+
 def _accepted_answers(batch: Path) -> list[dict]:
     accepted = batch / "state" / "accepted"
     if not accepted.is_dir():
@@ -108,9 +117,14 @@ def _accepted_answers(batch: Path) -> list[dict]:
 
 def create_receipt(batch: Path, output: Path, *, export_dir: Path | None = None,
                    prompts=(), gamecheck: Path | None = None, reviewer_jobs=(),
-                   models=(), credits=None, environment: dict | None = None) -> dict:
+                   models=(), credits=None, environment: dict | None = None,
+                   require_gamecheck_pass: bool = False) -> dict:
     batch = Path(batch).expanduser().resolve()
     output = Path(output).expanduser().resolve()
+    if require_gamecheck_pass and gamecheck is None:
+        raise ReceiptError("--require-gamecheck-pass requires --gamecheck")
+    if require_gamecheck_pass:
+        _require_gamecheck_pass(Path(gamecheck).expanduser().resolve())
     plan_path = batch / "plan.json"
     answers = _accepted_answers(batch)
     receipt = {
@@ -212,6 +226,7 @@ def main(argv=None) -> int:
     c.add_argument("output")
     c.add_argument("--export-dir")
     c.add_argument("--gamecheck")
+    c.add_argument("--require-gamecheck-pass", action="store_true")
     c.add_argument("--prompt", action="append", default=[])
     c.add_argument("--reviewer-job", action="append", default=[])
     c.add_argument("--model", action="append", default=[])
@@ -229,7 +244,8 @@ def main(argv=None) -> int:
                                     export_dir=Path(a.export_dir) if a.export_dir else None,
                                     prompts=a.prompt, gamecheck=Path(a.gamecheck) if a.gamecheck else None,
                                     reviewer_jobs=a.reviewer_job, models=a.model, credits=a.credits,
-                                    environment=environment)
+                                    environment=environment,
+                                    require_gamecheck_pass=a.require_gamecheck_pass)
             out = {"receipt": str(Path(a.output).resolve()), "content_sha256": result["content_sha256"]}
         elif a.cmd == "verify":
             out = verify_receipt(Path(a.receipt))

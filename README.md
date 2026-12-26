@@ -13,7 +13,7 @@ This repository contains the v13.2 toolchain, the small validator modules it nee
 - Apply balance ranges from the included reference table
 - Review and export accepted content into mod data
 - Produce, verify, and replay a SHA-256 release receipt
-- Normalize NeoForge GameTest, JUnit, JSON, and log results into release evidence
+- Run and normalize NeoForge GameTest, JUnit, JSON, and log results into release evidence
 - Generate a minimal NeoForge 1.21.1 ModDevGradle project with a smoke GameTest
 - Run the offline test suite without external AI services
 
@@ -59,7 +59,8 @@ python -B -X utf8 tools\produce.py VOLT-02 "雷暴高塔" volt --approve --sourc
 After export, save the review evidence in a receipt and verify it before publishing the mod.
 
 ```powershell
-python -B -X utf8 tools\release_receipt.py create work\volt-02 work\volt-02\RELEASE_RECEIPT.json --export-dir work\volt-02\export
+python -B -X utf8 tools\run_gametest.py --input work\volt-02\run\latest.log --output work\volt-02\run\GAME_TEST_REPORT.json -- gradle runGameTestServer
+python -B -X utf8 tools\release_receipt.py create work\volt-02 work\volt-02\RELEASE_RECEIPT.json --export-dir work\volt-02\export --gamecheck work\volt-02\run\GAME_TEST_REPORT.json --require-gamecheck-pass
 python -B -X utf8 tools\release_receipt.py verify work\volt-02\RELEASE_RECEIPT.json
 ```
 

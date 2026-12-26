@@ -71,6 +71,55 @@ class ReleaseReceiptTests(unittest.TestCase):
             release_receipt.create_receipt(self.batch, receipt_path, reviewer_jobs=["bad-job-id"])
         self.assertFalse(receipt_path.exists())
 
+    def test_require_gamecheck_pass_allows_pass_report(self):
+        receipt_path = self.root / "RELEASE_RECEIPT.json"
+        release_receipt.create_receipt(
+            self.batch,
+            receipt_path,
+            gamecheck=self.gamecheck,
+            require_gamecheck_pass=True,
+        )
+        self.assertTrue(receipt_path.exists())
+
+    def test_require_gamecheck_pass_rejects_fail_skip_and_missing_status(self):
+        receipt_path = self.root / "RELEASE_RECEIPT.json"
+        for status in ("FAIL", "SKIP"):
+            self.gamecheck.write_text(json.dumps({"status": status}), encoding="utf-8")
+            with self.subTest(status=status), self.assertRaisesRegex(
+                release_receipt.ReceiptError, "status must be PASS"
+            ):
+                release_receipt.create_receipt(
+                    self.batch,
+                    receipt_path,
+                    gamecheck=self.gamecheck,
+                    require_gamecheck_pass=True,
+                )
+            self.assertFalse(receipt_path.exists())
+
+        self.gamecheck.write_text(json.dumps({"summary": {}}), encoding="utf-8")
+        with self.assertRaisesRegex(release_receipt.ReceiptError, "status must be PASS"):
+            release_receipt.create_receipt(
+                self.batch,
+                receipt_path,
+                gamecheck=self.gamecheck,
+                require_gamecheck_pass=True,
+            )
+        self.assertFalse(receipt_path.exists())
+
+    def test_require_gamecheck_pass_requires_gamecheck_argument(self):
+        receipt_path = self.root / "RELEASE_RECEIPT.json"
+        with self.assertRaisesRegex(release_receipt.ReceiptError, "requires --gamecheck"):
+            release_receipt.create_receipt(
+                self.batch, receipt_path, require_gamecheck_pass=True
+            )
+        self.assertFalse(receipt_path.exists())
+
+    def test_without_require_gamecheck_pass_remains_compatible(self):
+        receipt_path = self.root / "RELEASE_RECEIPT.json"
+        self.gamecheck.write_text(json.dumps({"status": "FAIL"}), encoding="utf-8")
+        release_receipt.create_receipt(self.batch, receipt_path, gamecheck=self.gamecheck)
+        self.assertTrue(receipt_path.exists())
+
 
 if __name__ == "__main__":
     unittest.main()
