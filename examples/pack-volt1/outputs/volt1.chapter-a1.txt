@@ -1,0 +1,165 @@
+```json
+{
+  "id": "thunder_spire_chapter",
+  "title": "雷暴高塔",
+  "template": "multi_route",
+  "startNode": "n_start",
+  "replayable": true,
+  "multiplayer": {
+    "sharedProgress": true,
+    "perPlayerRewards": true,
+    "rejoinSafe": true
+  },
+  "checkpoints": [
+    "cp_lower_hall",
+    "cp_summit_antechamber"
+  ],
+  "keyItems": [
+    {
+      "id": "storm_conduit_core",
+      "recoverable": true
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n_start",
+      "kind": "start",
+      "title": "踏入雷暴高塔外庭",
+      "coords": [0, 64, 0],
+      "next": ["n_briefing"]
+    },
+    {
+      "id": "n_briefing",
+      "kind": "dialogue",
+      "title": "与高塔守望者交谈",
+      "npc": "spire_warden",
+      "coords": [4, 64, 12],
+      "next": ["n_outer_wave"]
+    },
+    {
+      "id": "n_outer_wave",
+      "kind": "wave",
+      "title": "击退外庭电弧巡逻队",
+      "coords": [0, 66, 36],
+      "enemyIds": ["spark_wisp", "thunder_archer"],
+      "next": ["cp_lower_hall"]
+    },
+    {
+      "id": "cp_lower_hall",
+      "kind": "checkpoint",
+      "title": "底层大厅检查点",
+      "coords": [0, 72, 56],
+      "next": ["n_route_choice"]
+    },
+    {
+      "id": "n_route_choice",
+      "kind": "choice",
+      "title": "选择攀登高塔的路线",
+      "coords": [0, 72, 64],
+      "next": ["n_inner_wave", "n_outer_bridge_area"]
+    },
+    {
+      "id": "n_inner_wave",
+      "kind": "wave",
+      "title": "突破内塔石像防线",
+      "coords": [-18, 88, 76],
+      "enemyIds": ["storm_golem", "spark_wisp"],
+      "next": ["n_branch_merge"]
+    },
+    {
+      "id": "n_outer_bridge_area",
+      "kind": "area",
+      "title": "穿越高空风蚀外廊",
+      "coords": [20, 92, 76],
+      "next": ["n_outer_sky_wave"]
+    },
+    {
+      "id": "n_outer_sky_wave",
+      "kind": "wave",
+      "title": "迎战外廊空袭编队",
+      "coords": [16, 98, 92],
+      "enemyIds": ["gale_harpy", "thunder_archer"],
+      "next": ["n_branch_merge"]
+    },
+    {
+      "id": "n_branch_merge",
+      "kind": "branch_merge",
+      "title": "在中层蓄电大厅汇合",
+      "coords": [0, 104, 108],
+      "rewardId": "reward_mid_supply",
+      "next": ["n_collect_core"]
+    },
+    {
+      "id": "n_collect_core",
+      "kind": "collect",
+      "title": "回收风暴导能核心",
+      "coords": [0, 106, 124],
+      "keyItem": "storm_conduit_core",
+      "next": ["n_activate_spire_gate"]
+    },
+    {
+      "id": "n_activate_spire_gate",
+      "kind": "interact",
+      "title": "启动塔顶雷霆升降闸门",
+      "coords": [0, 108, 136],
+      "requires": ["storm_conduit_core"],
+      "next": ["cp_summit_antechamber"]
+    },
+    {
+      "id": "cp_summit_antechamber",
+      "kind": "checkpoint",
+      "title": "塔顶前厅检查点",
+      "coords": [0, 136, 140],
+      "next": ["n_boss_sovereign"]
+    },
+    {
+      "id": "n_boss_sovereign",
+      "kind": "boss",
+      "title": "击败雷暴高塔领主",
+      "coords": [0, 140, 168],
+      "enemyIds": ["thunder_spire_sovereign"],
+      "rewardId": "reward_boss_clear",
+      "next": ["n_complete"]
+    },
+    {
+      "id": "n_complete",
+      "kind": "complete",
+      "title": "平息雷暴高塔并完成章节",
+      "coords": [0, 140, 180],
+      "rewardId": "reward_chapter_complete",
+      "terminal": true,
+      "next": []
+    }
+  ],
+  "rewards": [
+    {
+      "id": "reward_mid_supply",
+      "claimKey": "thunder_spire_mid_supply",
+      "items": [
+        "minecraft:copper_ingot",
+        "minecraft:redstone",
+        "minecraft:golden_apple"
+      ]
+    },
+    {
+      "id": "reward_boss_clear",
+      "claimKey": "thunder_spire_boss_clear",
+      "items": [
+        "minecraft:lightning_rod",
+        "minecraft:copper_block",
+        "minecraft:redstone_block",
+        "minecraft:diamond"
+      ]
+    },
+    {
+      "id": "reward_chapter_complete",
+      "claimKey": "thunder_spire_chapter_complete",
+      "items": [
+        "minecraft:diamond",
+        "minecraft:nether_star",
+        "minecraft:lightning_rod"
+      ]
+    }
+  ]
+}
+```

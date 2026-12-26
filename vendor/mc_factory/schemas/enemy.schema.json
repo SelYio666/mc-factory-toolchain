@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MC-Factory Enemy Spec",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "displayName", "archetype", "hp", "atk", "def", "speed", "shield", "reach", "telegraphTicks", "behaviors", "attacks", "drops"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,47}$" },
+    "displayName": { "type": "string", "minLength": 1 },
+    "archetype": { "type": "string", "enum": ["melee", "ranged", "heavy", "fast", "flying", "elite"] },
+    "hp": { "type": "number", "minimum": 1 },
+    "atk": { "type": "number", "minimum": 0 },
+    "def": { "type": "number", "minimum": 0 },
+    "speed": { "type": "number", "minimum": 0.05, "maximum": 1.0 },
+    "shield": { "type": "number", "minimum": 0 },
+    "reach": { "type": "number", "minimum": 0.5, "maximum": 24.0 },
+    "aggroRange": { "type": "number", "minimum": 2.0, "maximum": 48.0 },
+    "leashRange": { "type": "number", "minimum": 4.0, "maximum": 64.0 },
+    "telegraphTicks": { "type": "integer", "minimum": 4, "maximum": 80 },
+    "multiplayerTargetSwitch": { "type": "boolean" },
+    "behaviors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "enum": [
+          "patrol", "alert", "chase", "ranged_attack", "melee_attack",
+          "strafe", "retreat", "charge", "leap_attack", "aoe_attack",
+          "shield", "shield_break", "summon", "phase_shift", "enrage",
+          "leash_reset", "multiplayer_switch"
+        ]
+      }
+    },
+    "attacks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "range", "telegraphTicks", "hitTick", "durationTicks", "damageMul", "cooldownTicks"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "range": { "type": "number", "minimum": 0.5, "maximum": 24.0 },
+          "telegraphTicks": { "type": "integer", "minimum": 4, "maximum": 80 },
+          "hitTick": { "type": "integer", "minimum": 1, "maximum": 200 },
+          "durationTicks": { "type": "integer", "minimum": 2, "maximum": 240 },
+          "damageMul": { "type": "number", "minimum": 0.1, "maximum": 10.0 },
+          "cooldownTicks": { "type": "integer", "minimum": 0, "maximum": 600 },
+          "summonId": { "type": ["string", "null"] },
+          "maxSummons": { "type": "integer", "minimum": 0, "maximum": 8 }
+        }
+      }
+    },
+    "drops": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["item", "count", "chance", "dedupKey"],
+        "properties": {
+          "item": { "type": "string", "minLength": 1 },
+          "count": { "type": "integer", "minimum": 1, "maximum": 64 },
+          "chance": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+          "dedupKey": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MC-Factory Character Spec",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "displayName",
+    "heightMeters",
+    "bodyProportions",
+    "headScale",
+    "skeletonTemplate",
+    "weaponType",
+    "dominantHand",
+    "handGrip",
+    "textureResolution",
+    "animations",
+    "skills",
+    "stats",
+    "effects",
+    "audio",
+    "license"
+  ],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,47}$" },
+    "displayName": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "version": { "type": "string", "default": "0.1.0" },
+    "heightMeters": { "type": "number", "minimum": 0.9, "maximum": 3.0 },
+    "bodyProportions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["torsoHeight", "armLength", "legLength", "shoulderWidth"],
+      "properties": {
+        "torsoHeight": { "type": "number", "minimum": 6, "maximum": 24 },
+        "armLength": { "type": "number", "minimum": 6, "maximum": 24 },
+        "legLength": { "type": "number", "minimum": 6, "maximum": 24 },
+        "shoulderWidth": { "type": "number", "minimum": 4, "maximum": 20 }
+      }
+    },
+    "headScale": { "type": "number", "minimum": 0.5, "maximum": 1.6 },
+    "skeletonTemplate": { "type": "string", "enum": ["mc_humanoid_v1", "mc_tall_v1", "mc_compact_v1"] },
+    "weaponType": {
+      "type": "string",
+      "enum": [
+        "sword_1h", "greatsword_2h", "dual_pistols", "spear",
+        "bow", "gauntlets", "scythe", "heavy_cannon", "shield", "floating"
+      ]
+    },
+    "dominantHand": { "type": "string", "enum": ["right", "left", "ambidextrous"] },
+    "handGrip": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["offset", "rotation"],
+      "properties": {
+        "offset": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+        "rotation": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+        "offhandPivot": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }
+      }
+    },
+    "weaponLength": { "type": "number", "minimum": 2, "maximum": 40 },
+    "outfitLayers": { "type": "array", "items": { "type": "string" } },
+    "hairGroups": { "type": "array", "items": { "type": "string" } },
+    "cape": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "segments": { "type": "integer", "minimum": 0, "maximum": 8 },
+        "length": { "type": "number", "minimum": 0, "maximum": 24 }
+      }
+    },
+    "materials": { "type": "array", "items": { "type": "string" } },
+    "palette": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+      "minItems": 2,
+      "maxItems": 8
+    },
+    "textureResolution": { "type": "integer", "enum": [16, 32, 64, 128, 256] },
+    "sourceModel": {
+      "type": "object",
+      "properties": {
+        "path": { "type": "string" },
+        "format": { "type": "string", "enum": ["procedural", "pmx", "obj", "glb", "bbmodel"] }
+      }
+    },
+    "animations": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "skills": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hp", "atk", "def", "spMax", "moveSpeed"],
+      "properties": {
+        "hp": { "type": "number", "minimum": 1, "maximum": 100000 },
+        "atk": { "type": "number", "minimum": 1, "maximum": 10000 },
+        "def": { "type": "number", "minimum": 0, "maximum": 5000 },
+        "spMax": { "type": "integer", "minimum": 10, "maximum": 500 },
+        "moveSpeed": { "type": "number", "minimum": 0.05, "maximum": 0.5 }
+      }
+    },
+    "effects": { "type": "array", "items": { "type": "string" } },
+    "audio": { "type": "array", "items": { "type": "string" } },
+    "license": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "status"],
+      "properties": {
+        "source": { "type": "string", "minLength": 1 },
+        "status": { "type": "string", "enum": ["original", "mit", "cc0", "authorized_local_only"] },
+        "notes": { "type": "string" }
+      }
+    },
+    "reviewChecklist": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

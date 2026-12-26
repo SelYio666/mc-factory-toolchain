@@ -1,0 +1,27 @@
+{
+  "ok": true,
+  "kind": "boss",
+  "items": 1,
+  "errors": [],
+  "error_count": 0,
+  "details": [
+    {
+      "id": "thunder_spire_archon",
+      "kind": "boss",
+      "archetype": "boss_multiphase",
+      "phases": 3,
+      "stateMachine": [
+        "idle",
+        "engage",
+        "telegraph",
+        "attack",
+        "phase_transition",
+        "shield_break",
+        "enrage",
+        "dead_cleanup"
+      ],
+      "anomalies": [],
+      "passed": true
+    }
+  ]
+}

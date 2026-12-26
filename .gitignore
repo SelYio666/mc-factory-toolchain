@@ -1,0 +1,25 @@
+# Local runtime and generated state
+__pycache__/
+*.py[cod]
+*.sqlite
+*.sqlite-journal
+*.log
+*.html
+work/
+state/
+sends/
+reviews/
+cache/
+reports/
+
+# Local tooling
+.vscode/
+.idea/
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+
+# OS files
+.DS_Store
+Thumbs.db

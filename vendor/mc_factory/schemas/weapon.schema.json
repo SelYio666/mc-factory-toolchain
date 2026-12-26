@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MC-Factory Weapon Spec",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "displayName", "template", "length", "gripOffset", "tipOffset", "twoHanded", "damageMul", "shieldMul", "reach", "license"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,47}$" },
+    "displayName": { "type": "string", "minLength": 1 },
+    "template": {
+      "type": "string",
+      "enum": [
+        "sword_1h", "greatsword_2h", "dual_pistols", "spear",
+        "bow", "gauntlets", "scythe", "heavy_cannon", "shield", "floating"
+      ]
+    },
+    "length": { "type": "number", "minimum": 1, "maximum": 48 },
+    "gripOffset": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+    "tipOffset": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+    "offhandOffset": { "type": ["array", "null"], "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+    "twoHanded": { "type": "boolean" },
+    "damageMul": { "type": "number", "minimum": 0.1, "maximum": 5.0 },
+    "shieldMul": { "type": "number", "minimum": 0.1, "maximum": 5.0 },
+    "reach": { "type": "number", "minimum": 0.5, "maximum": 12.0 },
+    "license": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "status"],
+      "properties": {
+        "source": { "type": "string", "minLength": 1 },
+        "status": { "type": "string", "enum": ["original", "mit", "cc0", "authorized_local_only"] }
+      }
+    }
+  }
+}

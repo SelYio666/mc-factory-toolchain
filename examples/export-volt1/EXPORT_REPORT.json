@@ -1,0 +1,54 @@
+{
+  "batches": [
+    "examples/pack-volt1"
+  ],
+  "plan_fingerprints": {
+    "examples/pack-volt1": "31e100fbefe8f8b144d8a0410530a496b601e63e79ea5017633c47b079297174"
+  },
+  "preview": false,
+  "base_balance_sha256": "ba19da3a144312285d5ad375affeda908f1a116fd94fef9ea1a9590a74ea9860",
+  "added_enemies": [
+    "spark_wisp",
+    "thunder_archer",
+    "storm_golem",
+    "gale_harpy",
+    "thunder_spire_sovereign"
+  ],
+  "vfx": [
+    "thunder_tower_telegraph_ring",
+    "thunder_tower_ground_shockwave",
+    "thunder_tower_telegraph_charge",
+    "thunder_tower_thunder_strike"
+  ],
+  "sources": {
+    "volt1.enemy": "38fcf1dede23512c5884829bbf106e6a28d661419855129d204a152653105143",
+    "volt1.boss": "73e4da622c2b0273f6f8d9f48cec8129c3f743427dd95008d922f823ffb2636c",
+    "volt1.chapter": "b19ac636fe1a9a1725ff3a835beed332f42c0b6b088e7712426286e19de58878",
+    "volt1.vfx": "ca8e8bf97bc88163f63c5d50fe9c0f1c17a7ba25802cb6b93a82a1077084cfd5"
+  },
+  "out_of_range": [],
+  "skipped": [],
+  "flipbooks": {
+    "source": "TsubuNova v5.0.1 Flipbooks (MIT)",
+    "names": [
+      "ion_gate",
+      "storm_engine"
+    ],
+    "lifetime": {
+      "ion_gate": 40,
+      "storm_engine": 40
+    }
+  },
+  "chapters": [
+    {
+      "id": "thunder_spire_chapter",
+      "title": "雷暴高塔",
+      "nodes": 14
+    }
+  ],
+  "chapter": {
+    "id": "thunder_spire_chapter",
+    "title": "雷暴高塔",
+    "nodes": 14
+  }
+}

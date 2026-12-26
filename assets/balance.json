@@ -1,0 +1,980 @@
+{
+  "schema": 1,
+  "build": "0.1.0",
+  "status": "原始试算稿。实战版只接入部分动作、回能和闪避规则，伤害基数及空连见 FieldCombat 和 SkyCombat。",
+  "default": {
+    "role": "flame",
+    "level": 1,
+    "rank": 0,
+    "skill": 1,
+    "weapon": 0,
+    "forge": 0,
+    "slots": 0,
+    "mod": "none",
+    "enemy": "guardian",
+    "party": 1,
+    "uptime": 0.75,
+    "avoid": 0.75,
+    "partner": false,
+    "mode": "rotation",
+    "seed": 0,
+    "attackFactor": 1,
+    "hpFactor": 1,
+    "shieldFactor": 1
+  },
+  "rules": {
+    "hz": 20,
+    "horizon": 600,
+    "armorK": 300,
+    "shieldLeak": 0.32,
+    "breakBonus": 0.25,
+    "breakTicks": 80,
+    "exposureCap": 0.35,
+    "critCap": 0.8,
+    "critDmg": 1.5,
+    "resFloor": -0.5,
+    "resCap": 0.75,
+    "eleBonus": 1.1,
+    "eleMalus": 0.9,
+    "advantage": {
+      "fire": "frost",
+      "frost": "volt",
+      "volt": "fire"
+    },
+    "spMax": 120,
+    "spStart": 0,
+    "spPerfect": 6,
+    "dodgeCooldown": 60,
+    "dodgeTime": 10,
+    "dodgeIFrame": [
+      1,
+      7
+    ],
+    "dodgePerfect": [
+      2,
+      4
+    ],
+    "dodgeCost": 0,
+    "perfectEvery": 3,
+    "slowTicks": 24,
+    "slowFactor": 0.55,
+    "slowCooldown": 160,
+    "qteTicks": 36,
+    "qteCooldown": 240,
+    "qteFactor": 1.6,
+    "qteShield": 12,
+    "partnerToggleChapter": 2,
+    "heatMax": 100,
+    "heatLock": 120,
+    "heatAfter": 30,
+    "switchCd": 100,
+    "team": {
+      "hp": [
+        1,
+        1.75
+      ],
+      "shield": [
+        1,
+        1.6
+      ],
+      "power": [
+        1,
+        1.08
+      ]
+    },
+    "limits": {
+      "bossSolo": [
+        200,
+        300
+      ],
+      "duoRatio": [
+        0.72,
+        1.05
+      ],
+      "guardBreak": [
+        6,
+        22
+      ],
+      "normal": [
+        2,
+        9
+      ]
+    },
+    "phaseHP": 0.5,
+    "phaseInterval": 0.85,
+    "phaseShield": 0.8
+  },
+  "growth": {
+    "maxLevel": 60,
+    "charAtk": 0.036,
+    "charHp": 0.035,
+    "defPerLevel": 2,
+    "enemyHealth": 0.051,
+    "enemyAtk": 0.036,
+    "rankNames": [
+      "B",
+      "A",
+      "S",
+      "SS",
+      "SSS"
+    ],
+    "rankAtk": [
+      0,
+      0.03,
+      0.06,
+      0.09,
+      0.12
+    ],
+    "rankCost": [
+      0,
+      6,
+      12,
+      20,
+      32
+    ],
+    "rankLevel": [
+      1,
+      10,
+      20,
+      35,
+      50
+    ],
+    "levelXP": 100,
+    "levelStep": 10,
+    "weaponStep": 0.08,
+    "weaponCost": [
+      2,
+      3,
+      5,
+      7,
+      9
+    ],
+    "skillStep": 0.02,
+    "skillCost": [
+      1,
+      1,
+      2,
+      2,
+      3,
+      3,
+      4,
+      4,
+      5
+    ],
+    "skillLevelInterval": 6,
+    "forgeLevelInterval": 10
+  },
+  "economy": {
+    "unit": "合金",
+    "weaponExchange": 8,
+    "firstMaterials": 6,
+    "replayMaterials": 3,
+    "optionalDropChance": 0.25,
+    "optionalDrop": 1,
+    "reclaimRate": 0.8,
+    "respecCost": 2,
+    "branches": {
+      "A": {
+        "name": "破阵",
+        "shield": 0.25,
+        "damage": 0
+      },
+      "B": {
+        "name": "追焰",
+        "shield": 0,
+        "damage": 0.08
+      }
+    },
+    "source": "按玩家和通关编号记账。每章首通保底合金，第一章首通另给首套三槽和一张改造凭证。解锁战斗配置时附送该配置基础武器和模块。重玩只产合金。"
+  },
+  "timing": {
+    "source": "MC-Character-Kit/Combo/role.json + MC-Character-Kit/Combo/Stage/editor/flamescion/report.json",
+    "clips": [
+      "cross",
+      "rise",
+      "cleave"
+    ],
+    "seconds": [
+      0.6666666667,
+      1.2,
+      2.35
+    ],
+    "length": 3.3,
+    "lock": 4,
+    "weight": "视觉爆点取最近逻辑刻用于试算。当前演示额外锁定 4 刻。",
+    "role": "flame"
+  },
+  "roster": {
+    "flame": {
+      "name": "薪炎之律者",
+      "style": "近战",
+      "element": "fire",
+      "hp": 1200,
+      "atk": 80,
+      "def": 60,
+      "crit": 0.12,
+      "weapons": [
+        {
+          "name": "薪火大剑",
+          "atk": 20,
+          "crit": 0,
+          "damage": 0
+        },
+        {
+          "name": "赤烬重刃",
+          "atk": 16,
+          "crit": 0.09,
+          "damage": 0
+        }
+      ],
+      "gear": {
+        "name": "余烬",
+        "atk": 0.05,
+        "hp": 0.08,
+        "crit": 0.04,
+        "two": 0.06,
+        "three": 0.12
+      },
+      "actions": {
+        "normal": {
+          "duration": 70,
+          "cd": 0,
+          "name": "普攻",
+          "hits": [
+            {
+              "key": "n1",
+              "name": "横斩",
+              "at": 13,
+              "mul": 1.1,
+              "shield": 9,
+              "sp": 5,
+              "stagger": 1
+            },
+            {
+              "key": "n2",
+              "name": "上挑",
+              "at": 24,
+              "mul": 1.35,
+              "shield": 12,
+              "sp": 6,
+              "stagger": 1
+            },
+            {
+              "key": "n3",
+              "name": "重劈",
+              "at": 47,
+              "mul": 2.25,
+              "shield": 21,
+              "sp": 10,
+              "stagger": 2
+            }
+          ]
+        },
+        "move": {
+          "name": "位移斩",
+          "duration": 21,
+          "cd": 100,
+          "hits": [
+            {
+              "key": "位移斩",
+              "name": "位移斩",
+              "at": 8,
+              "mul": 2.35,
+              "shield": 17,
+              "sp": 7,
+              "stagger": 2
+            }
+          ],
+          "heat": 35,
+          "hpCost": 0.04
+        },
+        "breaker": {
+          "name": "破盾技",
+          "duration": 28,
+          "cd": 200,
+          "hits": [
+            {
+              "key": "破盾技",
+              "name": "破盾技",
+              "at": 14,
+              "mul": 2.8,
+              "shield": 94,
+              "sp": 12,
+              "stagger": 3
+            }
+          ],
+          "heat": 20
+        },
+        "ult": {
+          "name": "终结技",
+          "duration": 50,
+          "cd": 400,
+          "hits": [
+            {
+              "key": "终结技",
+              "name": "终结技",
+              "at": 32,
+              "mul": 12,
+              "shield": 48,
+              "sp": -75,
+              "stagger": 4
+            }
+          ],
+          "heal": 0.16,
+          "vent": true
+        }
+      }
+    },
+    "arc": {
+      "name": "弧光射手",
+      "style": "远程",
+      "element": "volt",
+      "hp": 1010,
+      "atk": 76,
+      "def": 42,
+      "crit": 0.18,
+      "weapons": [
+        {
+          "name": "导轨弓",
+          "atk": 25,
+          "crit": 0,
+          "damage": 0
+        },
+        {
+          "name": "脉冲弩",
+          "atk": 19,
+          "crit": 0.04,
+          "damage": 0.05
+        }
+      ],
+      "gear": {
+        "name": "磁轨",
+        "atk": 0.06,
+        "hp": 0.1,
+        "crit": 0.03,
+        "two": 0.05,
+        "three": 0.13
+      },
+      "actions": {
+        "normal": {
+          "duration": 60,
+          "cd": 0,
+          "name": "普攻",
+          "hits": [
+            {
+              "key": "n1",
+              "name": "点射",
+              "at": 7,
+              "mul": 0.95,
+              "shield": 6,
+              "sp": 4,
+              "stagger": 1
+            },
+            {
+              "key": "n2",
+              "name": "双发",
+              "at": 19,
+              "mul": 1.1,
+              "shield": 10,
+              "sp": 6,
+              "stagger": 1
+            },
+            {
+              "key": "n3",
+              "name": "蓄力穿透",
+              "at": 43,
+              "mul": 1.85,
+              "shield": 18,
+              "sp": 9,
+              "stagger": 2
+            }
+          ]
+        },
+        "move": {
+          "name": "后跳速射",
+          "duration": 19,
+          "cd": 100,
+          "hits": [
+            {
+              "key": "后跳速射",
+              "name": "后跳速射",
+              "at": 7,
+              "mul": 2.1,
+              "shield": 12,
+              "sp": 6,
+              "stagger": 1
+            }
+          ]
+        },
+        "breaker": {
+          "name": "标记弱点",
+          "duration": 29,
+          "cd": 210,
+          "hits": [
+            {
+              "key": "标记弱点",
+              "name": "标记弱点",
+              "at": 18,
+              "mul": 2.3,
+              "shield": 80,
+              "sp": 10,
+              "stagger": 2
+            }
+          ],
+          "expose": 0.12,
+          "exposeTicks": 100
+        },
+        "ult": {
+          "name": "雷矢齐射",
+          "duration": 48,
+          "cd": 400,
+          "hits": [
+            {
+              "key": "雷矢齐射",
+              "name": "雷矢齐射",
+              "at": 30,
+              "mul": 11.2,
+              "shield": 55,
+              "sp": -75,
+              "stagger": 4
+            }
+          ]
+        }
+      }
+    },
+    "aegis": {
+      "name": "霜壁卫士",
+      "style": "防护",
+      "element": "frost",
+      "hp": 1520,
+      "atk": 74,
+      "def": 110,
+      "crit": 0.08,
+      "weapons": [
+        {
+          "name": "守备重锤",
+          "atk": 22,
+          "crit": 0,
+          "damage": 0.04
+        },
+        {
+          "name": "回响盾锤",
+          "atk": 26,
+          "crit": 0.03,
+          "damage": 0
+        }
+      ],
+      "gear": {
+        "name": "坚垒",
+        "atk": 0.05,
+        "hp": 0.12,
+        "crit": 0.04,
+        "two": 0.06,
+        "three": 0.12
+      },
+      "actions": {
+        "normal": {
+          "duration": 72,
+          "cd": 0,
+          "name": "普攻",
+          "hits": [
+            {
+              "key": "n1",
+              "name": "盾击",
+              "at": 12,
+              "mul": 1.2,
+              "shield": 14,
+              "sp": 6,
+              "stagger": 1
+            },
+            {
+              "key": "n2",
+              "name": "锤扫",
+              "at": 27,
+              "mul": 1.4,
+              "shield": 16,
+              "sp": 7,
+              "stagger": 1
+            },
+            {
+              "key": "n3",
+              "name": "反击",
+              "at": 51,
+              "mul": 2.3,
+              "shield": 25,
+              "sp": 10,
+              "stagger": 2
+            }
+          ]
+        },
+        "move": {
+          "name": "迎击",
+          "duration": 23,
+          "cd": 110,
+          "hits": [
+            {
+              "key": "迎击",
+              "name": "迎击",
+              "at": 10,
+              "mul": 2.7,
+              "shield": 26,
+              "sp": 9,
+              "stagger": 2
+            }
+          ],
+          "heal": 0.01
+        },
+        "breaker": {
+          "name": "碎甲",
+          "duration": 26,
+          "cd": 170,
+          "hits": [
+            {
+              "key": "碎甲",
+              "name": "碎甲",
+              "at": 16,
+              "mul": 2.85,
+              "shield": 114,
+              "sp": 12,
+              "stagger": 3
+            }
+          ]
+        },
+        "ult": {
+          "name": "冰墙震荡",
+          "duration": 46,
+          "cd": 420,
+          "hits": [
+            {
+              "key": "冰墙震荡",
+              "name": "冰墙震荡",
+              "at": 27,
+              "mul": 10.8,
+              "shield": 60,
+              "sp": -75,
+              "stagger": 4
+            }
+          ],
+          "heal": 0.04
+        }
+      }
+    }
+  },
+  "enemies": {
+    "chaser": {
+      "name": "追击者",
+      "type": "normal",
+      "element": "neutral",
+      "hp": 420,
+      "def": 30,
+      "res": 0,
+      "shield": 0,
+      "power": 75,
+      "interval": 57,
+      "pattern": [
+        {
+          "name": "近战挥击",
+          "tell": 14,
+          "mul": 1,
+          "stagger": 1
+        }
+      ]
+    },
+    "gunner": {
+      "name": "射手",
+      "type": "normal",
+      "element": "neutral",
+      "hp": 320,
+      "def": 18,
+      "res": 0.02,
+      "shield": 0,
+      "power": 100,
+      "interval": 76,
+      "pattern": [
+        {
+          "name": "远程射击",
+          "tell": 22,
+          "mul": 1,
+          "stagger": 1
+        }
+      ]
+    },
+    "guardian": {
+      "name": "机械守卫",
+      "type": "boss",
+      "element": "neutral",
+      "hp": 30700,
+      "def": 72,
+      "res": 0.08,
+      "shield": 228,
+      "power": 92,
+      "interval": 146,
+      "pattern": [
+        {
+          "name": "抬臂横扫",
+          "tell": 23,
+          "mul": 1,
+          "stagger": 2
+        },
+        {
+          "name": "冲锋",
+          "tell": 28,
+          "mul": 1.24,
+          "stagger": 3
+        },
+        {
+          "name": "移动扫射",
+          "tell": 33,
+          "mul": 1.16,
+          "stagger": 2
+        }
+      ]
+    },
+    "hound": {
+      "name": "突进兽",
+      "type": "normal",
+      "element": "frost",
+      "hp": 460,
+      "def": 25,
+      "res": 0.04,
+      "shield": 0,
+      "power": 78,
+      "interval": 58,
+      "pattern": [
+        {
+          "name": "冲锋",
+          "tell": 28,
+          "mul": 1.24,
+          "stagger": 3
+        }
+      ]
+    },
+    "turret": {
+      "name": "哨塔",
+      "type": "normal",
+      "element": "volt",
+      "hp": 385,
+      "def": 58,
+      "res": 0.04,
+      "shield": 0,
+      "power": 106,
+      "interval": 81,
+      "pattern": [
+        {
+          "name": "移动扫射",
+          "tell": 33,
+          "mul": 1.16,
+          "stagger": 2
+        }
+      ]
+    },
+    "bulwark": {
+      "name": "盾兵",
+      "type": "normal",
+      "element": "fire",
+      "hp": 480,
+      "def": 62,
+      "res": 0.04,
+      "shield": 60,
+      "power": 80,
+      "interval": 69,
+      "pattern": [
+        {
+          "name": "抬臂横扫",
+          "tell": 23,
+          "mul": 1,
+          "stagger": 2
+        }
+      ]
+    },
+    "medic": {
+      "name": "维护机",
+      "type": "normal",
+      "element": "neutral",
+      "hp": 350,
+      "def": 24,
+      "res": 0.04,
+      "shield": 0,
+      "power": 65,
+      "interval": 61,
+      "pattern": [
+        {
+          "name": "移动扫射",
+          "tell": 33,
+          "mul": 1.16,
+          "stagger": 2
+        }
+      ]
+    },
+    "lancer": {
+      "name": "冲锋队长",
+      "type": "elite",
+      "element": "volt",
+      "hp": 1730,
+      "def": 72,
+      "res": 0.04,
+      "shield": 125,
+      "power": 96,
+      "interval": 96,
+      "pattern": [
+        {
+          "name": "冲锋",
+          "tell": 28,
+          "mul": 1.24,
+          "stagger": 3
+        }
+      ]
+    },
+    "warden": {
+      "name": "壁垒机甲",
+      "type": "elite",
+      "element": "fire",
+      "hp": 1940,
+      "def": 85,
+      "res": 0.04,
+      "shield": 160,
+      "power": 101,
+      "interval": 120,
+      "pattern": [
+        {
+          "name": "抬臂横扫",
+          "tell": 23,
+          "mul": 1,
+          "stagger": 2
+        }
+      ]
+    },
+    "hunter": {
+      "name": "追猎者",
+      "type": "elite",
+      "element": "frost",
+      "hp": 1610,
+      "def": 54,
+      "res": 0.04,
+      "shield": 105,
+      "power": 90,
+      "interval": 85,
+      "pattern": [
+        {
+          "name": "移动扫射",
+          "tell": 33,
+          "mul": 1.16,
+          "stagger": 2
+        }
+      ]
+    },
+    "cultivator": {
+      "name": "温室培育体",
+      "type": "boss",
+      "element": "frost",
+      "hp": 35400,
+      "def": 78,
+      "res": 0.09,
+      "shield": 260,
+      "power": 95,
+      "interval": 156,
+      "pattern": [
+        {
+          "name": "藤蔓横扫",
+          "tell": 24,
+          "mul": 1.1,
+          "stagger": 2
+        },
+        {
+          "name": "汲取预警",
+          "tell": 40,
+          "mul": 1.2,
+          "stagger": 3
+        },
+        {
+          "name": "孢子喷射",
+          "tell": 34,
+          "mul": 1.18,
+          "stagger": 2
+        }
+      ]
+    },
+    "conductor": {
+      "name": "轨道中枢",
+      "type": "boss",
+      "element": "volt",
+      "hp": 37500,
+      "def": 88,
+      "res": 0.1,
+      "shield": 286,
+      "power": 100,
+      "interval": 160,
+      "pattern": [
+        {
+          "name": "轨道冲撞",
+          "tell": 28,
+          "mul": 1.1,
+          "stagger": 2
+        },
+        {
+          "name": "蓄能扫射",
+          "tell": 36,
+          "mul": 1.24,
+          "stagger": 3
+        },
+        {
+          "name": "全域脉冲",
+          "tell": 34,
+          "mul": 1.2,
+          "stagger": 3
+        }
+      ]
+    }
+  },
+  "chapters": [
+    {
+      "name": "失联站台",
+      "level": 1,
+      "end": 10,
+      "xp": 1260,
+      "target": "guardian",
+      "unlock": "首件改造"
+    },
+    {
+      "name": "回流站台",
+      "level": 10,
+      "end": 20,
+      "xp": 2350,
+      "target": "lancer",
+      "unlock": "开放远程"
+    },
+    {
+      "name": "密封样本",
+      "level": 20,
+      "end": 30,
+      "xp": 3350,
+      "target": "warden",
+      "unlock": "材料路线"
+    },
+    {
+      "name": "无声温室",
+      "level": 30,
+      "end": 40,
+      "xp": 4350,
+      "target": "cultivator",
+      "unlock": "开放防护与完整连携"
+    },
+    {
+      "name": "转移窗口",
+      "level": 40,
+      "end": 50,
+      "xp": 5350,
+      "target": "hunter",
+      "unlock": "控制核心"
+    },
+    {
+      "name": "最后一班车",
+      "level": 50,
+      "end": 60,
+      "xp": 6350,
+      "target": "conductor",
+      "unlock": "首季重演"
+    }
+  ],
+  "waves": [
+    [
+      "chaser",
+      "chaser"
+    ],
+    [
+      "gunner",
+      "gunner"
+    ],
+    [
+      "chaser",
+      "gunner",
+      "chaser"
+    ]
+  ],
+  "boons": [
+    [
+      "输出",
+      "利刃",
+      "攻击 +4%",
+      3,
+      "分流"
+    ],
+    [
+      "输出",
+      "分流",
+      "暴击率 +4 点",
+      3,
+      "利刃"
+    ],
+    [
+      "输出",
+      "连奏",
+      "普攻增伤 +6%",
+      2,
+      "余响"
+    ],
+    [
+      "输出",
+      "余响",
+      "终结增伤 +10%",
+      2,
+      "连奏"
+    ],
+    [
+      "生存",
+      "加固",
+      "最大生命 +8%",
+      2,
+      "回流"
+    ],
+    [
+      "生存",
+      "回流",
+      "破盾回复最大生命 6%",
+      1,
+      "加固"
+    ],
+    [
+      "生存",
+      "装甲",
+      "防御 +25",
+      2,
+      "轻身"
+    ],
+    [
+      "生存",
+      "轻身",
+      "闪避冷却 −4 刻",
+      2,
+      "装甲"
+    ],
+    [
+      "循环",
+      "热沉",
+      "过热时长 −10 刻",
+      2,
+      "储能"
+    ],
+    [
+      "循环",
+      "储能",
+      "开场 SP +12",
+      2,
+      "热沉"
+    ],
+    [
+      "循环",
+      "碎甲芯",
+      "削盾 +8%",
+      2,
+      "反应芯"
+    ],
+    [
+      "循环",
+      "反应芯",
+      "完美闪避额外 SP +3",
+      2,
+      "碎甲芯"
+    ]
+  ]
+}

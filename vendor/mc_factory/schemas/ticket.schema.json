@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MC-Factory AI Ticket Spec",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ticketId", "category", "complexity", "dependencies", "inputSummary",
+    "expectedOutput", "acceptanceCriteria", "model", "allowedTools",
+    "maxSeconds", "maxRetries", "status", "actualSeconds", "usage", "cacheStatus"
+  ],
+  "properties": {
+    "ticketId": { "type": "string", "minLength": 3 },
+    "category": { "type": "string", "minLength": 1 },
+    "complexity": { "type": "string", "enum": ["trivial", "low", "medium", "high", "critical"] },
+    "dependencies": { "type": "array", "items": { "type": "string" } },
+    "inputSummary": { "type": "string", "minLength": 1 },
+    "expectedOutput": { "type": "string", "minLength": 1 },
+    "acceptanceCriteria": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "model": {
+      "type": "string",
+      "enum": ["tier0_script", "tier1_dsh_codearts", "tier2_antigravity", "tier3_kiro", "tier4_codex_manual", "mock_worker"]
+    },
+    "allowedTools": { "type": "array", "items": { "type": "string" } },
+    "maxSeconds": { "type": "integer", "minimum": 1, "maximum": 1800 },
+    "maxRetries": { "type": "integer", "minimum": 0, "maximum": 2 },
+    "retriesUsed": { "type": "integer", "minimum": 0, "maximum": 2 },
+    "status": {
+      "type": "string",
+      "enum": ["queued", "running", "cached", "candidate", "accepted", "failed", "timeout", "invalid_format", "manual_review", "blocked"]
+    },
+    "failureCategory": { "type": ["string", "null"] },
+    "actualSeconds": { "type": ["number", "null"], "minimum": 0 },
+    "usage": {
+      "type": ["object", "null"],
+      "properties": {
+        "inputTokens": { "type": ["integer", "null"], "minimum": 0 },
+        "outputTokens": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
+    "cacheStatus": { "type": "string", "enum": ["miss", "hit", "bypass"] },
+    "promptHash": { "type": "string" },
+    "isolatedDir": { "type": "string" }
+  }
+}

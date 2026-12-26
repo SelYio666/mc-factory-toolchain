@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MC-Factory VFX Spec",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id", "preset", "color", "scale", "speed", "durationTicks",
+    "particleCount", "alpha", "trailLength", "bone", "triggerTick",
+    "seed", "qualityTier", "telegraphCritical", "damageCoupled"
+  ],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,47}$" },
+    "preset": {
+      "type": "string",
+      "enum": [
+        "slash_trail", "sword_wave", "afterimage", "flame", "frost", "lightning",
+        "energy_ring", "explosion", "shockwave", "ground_crack", "shield_break",
+        "hit_flash", "charge_glow", "energy_gather", "space_warp", "enter_fx", "exit_fx"
+      ]
+    },
+    "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+    "scale": { "type": "number", "minimum": 0.1, "maximum": 10.0 },
+    "speed": { "type": "number", "minimum": 0.0, "maximum": 5.0 },
+    "durationTicks": { "type": "integer", "minimum": 1, "maximum": 200 },
+    "particleCount": { "type": "integer", "minimum": 1, "maximum": 256 },
+    "alpha": { "type": "number", "minimum": 0.05, "maximum": 1.0 },
+    "trailLength": { "type": "number", "minimum": 0.0, "maximum": 20.0 },
+    "direction": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+    "bone": { "type": "string", "minLength": 1 },
+    "triggerTick": { "type": "integer", "minimum": 0, "maximum": 600 },
+    "seed": { "type": "integer", "minimum": 0 },
+    "qualityTier": { "type": "string", "enum": ["low", "mid", "high"] },
+    "telegraphCritical": { "type": "boolean" },
+    "damageCoupled": { "type": "boolean", "const": false }
+  }
+}

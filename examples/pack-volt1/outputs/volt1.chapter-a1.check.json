@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "kind": "chapter",
+  "items": 1,
+  "errors": [],
+  "error_count": 0,
+  "details": [
+    {
+      "chapterId": "thunder_spire_chapter",
+      "title": "雷暴高塔",
+      "template": "multi_route",
+      "nodeCount": 14,
+      "reachableCount": 14,
+      "unreachableNodes": [],
+      "terminalNodes": [
+        "n_complete"
+      ],
+      "issues": [],
+      "passed": true
+    }
+  ]
+}

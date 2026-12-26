@@ -1,0 +1,11 @@
+{
+  "source": "TsubuNova v5.0.1 Flipbooks (MIT)",
+  "names": [
+    "ion_gate",
+    "storm_engine"
+  ],
+  "lifetime": {
+    "ion_gate": 40,
+    "storm_engine": 40
+  }
+}

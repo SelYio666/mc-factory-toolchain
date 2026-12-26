@@ -1,0 +1,42 @@
+[
+  {
+    "id": "volt1.enemy",
+    "deps": [],
+    "route": "dsh_codearts",
+    "summary": "[check:enemy][scale:normal.hp=320-480;normal.atk=65-106;normal.def=18-62;normal.shield=0-60;elite.hp=1610-1940;elite.atk=90-101;elite.def=54-85;elite.shield=105-160] 为主题「雷暴高塔」设计 4 个 Minecraft 1.21.1 普通敌人，用于动作 RPG。只输出一个 json 代码块，不要其他文字，不要使用工具。内容是数组，每个元素字段：id(小写英文+下划线，2-48字)、displayName(中文)、archetype(melee/ranged/heavy/fast/flying/elite 之一，至少用到 4 种)、hp(≥1)、atk、def、speed(0.05-1)、shield、reach(0.5-24)、aggroRange、leashRange(必须大于 aggroRange)、telegraphTicks(4-80)、multiplayerTargetSwitch(布尔)、behaviors(从 patrol alert chase ranged_attack melee_attack strafe retreat charge leap_attack aoe_attack shield shield_break summon enrage leash_reset multiplayer_switch 中选；含 multiplayer_switch 时 multiplayerTargetSwitch 必须为 true)、attacks(数组，每个含 id、range、telegraphTicks、hitTick、durationTicks、damageMul(0.1-10)、cooldownTicks；hitTick≥telegraphTicks 且 hitTick<durationTicks；非 ranged 的 range 不超过 reach 的 1.25 倍；同一敌人招式 id 不重复)、drops(数组，每个含 item、count(1-64)、chance(0-1)、dedupKey，dedupKey 不重复)。时间按 20 刻/秒。数值必须贴近现有游戏：普通 hp 320-480、atk 65-106、def 18-62、shield 0-60、预警 14-33 刻、出手周期 57-81 刻；精英 hp 1610-1940、atk 90-101、def 54-85、shield 105-160、预警 23-33 刻、出手周期 85-120 刻。出手周期指各招式 durationTicks+cooldownTicks 的平均。单招 atk×damageMul 不要超过该档 atk 上限的 1.5 倍。"
+  },
+  {
+    "id": "volt1.vfx",
+    "deps": [],
+    "route": "dsh_codearts",
+    "summary": "[check:vfx] 为主题「雷暴高塔」设计 4 个技能特效参数。只输出一个 json 代码块，不要其他文字，不要使用工具。内容是数组，每个元素字段：id、preset(slash_trail sword_wave afterimage flame frost lightning energy_ring explosion shockwave ground_crack shield_break hit_flash charge_glow energy_gather space_warp enter_fx exit_fx 之一)、color(#RRGGBB)、scale(0.1-10)、speed(0-5)、durationTicks(1-200)、particleCount(1-256)、alpha(0.05-1)、trailLength(0-20)、bone(挂点骨骼名，如 weapon_tip right_hand root)、triggerTick(0-600)、seed(非负整数)、qualityTier(low/mid/high)、telegraphCritical(布尔，敌人预警用 true)、damageCoupled(必须 false)，可选 direction[x,y,z]。特效只管视觉，不能影响伤害。节奏：triggerTick 不超过 40，durationTicks 预警类 10-30、其余 4-20；预警结束到出手不留空档。配色：主色用雷电的紫、电蓝，彼此色相至少差 30 度；预警用亮黄强调色。空间：预警特效和它对应的出手特效挂在同一个 bone，预警的 scale 不小于出手的 scale（预警圈要盖住真实危险范围）；敌人预警用 telegraphCritical=true 且 alpha≥0.8，其余为 false；预警放在 low 档（低画质也要看清），主爆发放 mid，纯装饰放 high；粒子数预警类 24-96，其余不超过 128。"
+  },
+  {
+    "id": "volt1.boss",
+    "deps": [
+      "volt1.enemy"
+    ],
+    "route": "antigravity",
+    "summary": "[check:boss][scale:boss.hp=30700-37500;boss.atk=92-100;boss.def=72-88;boss.shield=228-286] 为主题「雷暴高塔」设计 1 个首领，召唤物只能用上游已验收敌人的 id。数值必须贴近现有游戏：首领 hp 30700-37500、atk 92-100、def 72-88、shield 228-286、预警 23-40 刻、出手周期 146-160 刻。出手周期指各招式 durationTicks+cooldownTicks 的平均。单招 atk×damageMul 不要超过该档 atk 上限的 1.5 倍。只输出一个 json 代码块，不要其他文字，不要使用工具。内容是一个对象：id、displayName、archetype(boss_2phase 或 boss_multiphase)、hp(≥100)、atk(≥1)、def、shield、summonLimit(0-12)、enrageSeconds(30-1200)、phases(至少 2 个，phase 从 1 递增，hpThreshold 严格递减，triggerOnce 为 true，每阶段 attacks 字段同敌人但 telegraphTicks 6-100、range≤32、damageMul≤15，summonIds 数量不超过 summonLimit，可选 shieldRegen)、multiplayer(hpScalePerExtraPlayer 0-2，shieldBreakAtomic、dedupPhaseTransition、dedupSummons、dedupDamagePerTick、cleanupSummonsOnDeath 全为 true)、drops(同敌人，dedupKey 不重复)。"
+  },
+  {
+    "id": "volt1.chapter",
+    "deps": [
+      "volt1.enemy",
+      "volt1.boss"
+    ],
+    "route": "antigravity",
+    "summary": "[check:chapter] 为主题「雷暴高塔」写一个可玩章节流程，敌人只能用上游已验收的敌人和首领 id。只输出一个 json 代码块，不要其他文字，不要使用工具。内容是一个对象：id、title、template(investigate escort defend chase extract puzzle multi_route boss_challenge timed 之一)、startNode、replayable、multiplayer(sharedProgress、perPlayerRewards、rejoinSafe，sharedProgress 为 true 时 rejoinSafe 必须为 true)、checkpoints(节点 id 数组)、keyItems(可选，每个含 id、recoverable 必须为 true)、nodes(每个含 id、kind(start dialogue choice interact collect area wave boss checkpoint branch_merge complete)、title、next(后继 id 数组)，可选 requires、npc、rewardId、keyItem、coords[x,y,z]、enemyIds、terminal)、rewards(每个含 id、claimKey 不重复、items 非空)。要求：所有节点能从 startNode 走到，没有死路和环，至少一个 complete 节点，最后有一个 boss 节点。rewards 的 items 只能是物品 id 字符串数组（如 \"minecraft:diamond\"），不写数量；不要加上面没列出的字段。"
+  },
+  {
+    "id": "volt1.signoff",
+    "deps": [
+      "volt1.enemy",
+      "volt1.vfx",
+      "volt1.boss",
+      "volt1.chapter"
+    ],
+    "route": "human",
+    "summary": "真人签收「雷暴高塔」内容包：看敌人、首领、章节和特效的自动检查报告，进隔离训练场试玩，确认手感和数值。"
+  }
+]

@@ -1,0 +1,141 @@
+{
+  "ok": true,
+  "kind": "vfx",
+  "items": 4,
+  "errors": [],
+  "error_count": 0,
+  "details": [
+    {
+      "id": "thunder_tower_telegraph_ring",
+      "preset": "energy_ring",
+      "label": "能量环",
+      "mcParticle": "dust",
+      "color": "#FFD400",
+      "bone": "root",
+      "triggerTick": 0,
+      "durationTicks": 18,
+      "seed": 20731,
+      "damageCoupled": false,
+      "telegraphCritical": true,
+      "budgets": {
+        "low": {
+          "enabled": true,
+          "particleCount": 26,
+          "preserveTelegraph": true,
+          "estimatedCostScore": 83.2
+        },
+        "mid": {
+          "enabled": true,
+          "particleCount": 41,
+          "preserveTelegraph": true,
+          "estimatedCostScore": 131.2
+        },
+        "high": {
+          "enabled": true,
+          "particleCount": 48,
+          "preserveTelegraph": true,
+          "estimatedCostScore": 153.6
+        }
+      }
+    },
+    {
+      "id": "thunder_tower_strike_lightning",
+      "preset": "lightning",
+      "label": "雷电",
+      "mcParticle": "electric_spark",
+      "color": "#00B4FF",
+      "bone": "root",
+      "triggerTick": 18,
+      "durationTicks": 12,
+      "seed": 45193,
+      "damageCoupled": false,
+      "telegraphCritical": true,
+      "budgets": {
+        "low": {
+          "enabled": true,
+          "particleCount": 62,
+          "preserveTelegraph": true,
+          "estimatedCostScore": 193.44
+        },
+        "mid": {
+          "enabled": true,
+          "particleCount": 95,
+          "preserveTelegraph": true,
+          "estimatedCostScore": 296.4
+        },
+        "high": {
+          "enabled": true,
+          "particleCount": 112,
+          "preserveTelegraph": true,
+          "estimatedCostScore": 349.44
+        }
+      }
+    },
+    {
+      "id": "thunder_tower_telegraph_arc",
+      "preset": "charge_glow",
+      "label": "蓄力光效",
+      "mcParticle": "enchant",
+      "color": "#FFE04D",
+      "bone": "weapon_tip",
+      "triggerTick": 30,
+      "durationTicks": 10,
+      "seed": 60127,
+      "damageCoupled": false,
+      "telegraphCritical": true,
+      "budgets": {
+        "low": {
+          "enabled": true,
+          "particleCount": 18,
+          "preserveTelegraph": true,
+          "estimatedCostScore": 34.2
+        },
+        "mid": {
+          "enabled": true,
+          "particleCount": 27,
+          "preserveTelegraph": true,
+          "estimatedCostScore": 51.3
+        },
+        "high": {
+          "enabled": true,
+          "particleCount": 32,
+          "preserveTelegraph": true,
+          "estimatedCostScore": 60.8
+        }
+      }
+    },
+    {
+      "id": "thunder_tower_slash_afterimage",
+      "preset": "afterimage",
+      "label": "残影",
+      "mcParticle": "end_rod",
+      "color": "#9B30FF",
+      "bone": "weapon_tip",
+      "triggerTick": 40,
+      "durationTicks": 8,
+      "seed": 88309,
+      "damageCoupled": false,
+      "telegraphCritical": false,
+      "budgets": {
+        "low": {
+          "enabled": false,
+          "particleCount": 0,
+          "preserveTelegraph": false,
+          "estimatedCostScore": 0.0
+        },
+        "mid": {
+          "enabled": true,
+          "particleCount": 53,
+          "preserveTelegraph": false,
+          "estimatedCostScore": 135.68
+        },
+        "high": {
+          "enabled": true,
+          "particleCount": 96,
+          "preserveTelegraph": false,
+          "estimatedCostScore": 245.76
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "ok": true,
+  "kind": "enemy",
+  "items": 4,
+  "errors": [],
+  "error_count": 0,
+  "details": [
+    {
+      "id": "spark_wisp",
+      "kind": "enemy",
+      "archetype": "fast",
+      "stateMachine": [
+        "idle",
+        "alert",
+        "chase",
+        "telegraph",
+        "attack",
+        "recover",
+        "leash_reset",
+        "dead"
+      ],
+      "anomalies": [],
+      "passed": true
+    },
+    {
+      "id": "thunder_archer",
+      "kind": "enemy",
+      "archetype": "ranged",
+      "stateMachine": [
+        "idle",
+        "alert",
+        "chase",
+        "telegraph",
+        "attack",
+        "recover",
+        "leash_reset",
+        "dead"
+      ],
+      "anomalies": [],
+      "passed": true
+    },
+    {
+      "id": "storm_golem",
+      "kind": "enemy",
+      "archetype": "heavy",
+      "stateMachine": [
+        "idle",
+        "alert",
+        "chase",
+        "telegraph",
+        "attack",
+        "recover",
+        "leash_reset",
+        "dead"
+      ],
+      "anomalies": [],
+      "passed": true
+    },
+    {
+      "id": "gale_harpy",
+      "kind": "enemy",
+      "archetype": "flying",
+      "stateMachine": [
+        "idle",
+        "alert",
+        "chase",
+        "telegraph",
+        "attack",
+        "recover",
+        "leash_reset",
+        "dead"
+      ],
+      "anomalies": [],
+      "passed": true
+    }
+  ]
+}

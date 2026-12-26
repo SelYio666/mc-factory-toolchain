@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MC-Factory Skill Spec",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id", "displayName", "type", "input", "windupTicks", "activeTicks", "recoveryTicks",
+    "cancelWindow", "range", "damageMul", "element", "shieldBreak", "spDelta",
+    "cooldownTicks", "invulnTicks", "armorMul", "components", "hits"
+  ],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,47}$" },
+    "displayName": { "type": "string", "minLength": 1 },
+    "type": { "type": "string", "enum": ["normal", "charged", "branch", "weapon_skill", "move", "breaker", "ult", "qte", "counter"] },
+    "input": { "type": "string", "minLength": 1 },
+    "windupTicks": { "type": "integer", "minimum": 1, "maximum": 200 },
+    "activeTicks": { "type": "integer", "minimum": 1, "maximum": 200 },
+    "recoveryTicks": { "type": "integer", "minimum": 0, "maximum": 200 },
+    "cancelWindow": { "type": "array", "items": { "type": "integer", "minimum": 0 }, "minItems": 2, "maxItems": 2 },
+    "displacement": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+    "range": { "type": "number", "minimum": 0.5, "maximum": 24.0 },
+    "damageMul": { "type": "number", "minimum": 0.0, "maximum": 25.0 },
+    "element": { "type": "string", "enum": ["physical", "fire", "ice", "lightning", "quantum", "imaginary"] },
+    "shieldBreak": { "type": "number", "minimum": 0.0, "maximum": 10.0 },
+    "spDelta": { "type": "integer", "minimum": -200, "maximum": 200 },
+    "cooldownTicks": { "type": "integer", "minimum": 0, "maximum": 1200 },
+    "invulnTicks": { "type": "integer", "minimum": 0, "maximum": 200 },
+    "armorMul": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+    "targeting": { "type": "string", "enum": ["front_arc", "nearest", "self", "aoe", "locked", "projectile"] },
+    "comboCondition": { "type": ["string", "null"] },
+    "buffs": { "type": "array", "items": { "type": "string" } },
+    "debuffs": { "type": "array", "items": { "type": "string" } },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "enum": [
+          "melee_slash", "aoe_attack", "dash", "blink", "shockwave", "projectile",
+          "zone", "shield", "counter", "gather", "summon", "heal",
+          "freeze", "burn", "chain_lightning", "time_slow", "multi_chase",
+          "aerial_combo", "ultimate_cutscene"
+        ]
+      }
+    },
+    "hits": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "tick", "mul", "shield", "sp", "stagger"],
+        "properties": {
+          "key": { "type": "string", "minLength": 1 },
+          "tick": { "type": "integer", "minimum": 1, "maximum": 600 },
+          "mul": { "type": "number", "minimum": 0.0, "maximum": 25.0 },
+          "shield": { "type": "number", "minimum": 0.0, "maximum": 10.0 },
+          "sp": { "type": "integer", "minimum": -200, "maximum": 200 },
+          "stagger": { "type": "integer", "minimum": 0, "maximum": 100 }
+        }
+      }
+    },
+    "events": {
+      "type": "object",
+      "properties": {
+        "animation": { "type": "array", "items": { "type": "string" } },
+        "particles": { "type": "array", "items": { "type": "string" } },
+        "sounds": { "type": "array", "items": { "type": "string" } },
+        "camera": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

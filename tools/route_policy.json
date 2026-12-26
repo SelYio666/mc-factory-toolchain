@@ -1,0 +1,15 @@
+{
+  "categories": {
+    "algorithm": {"low": "kiro", "high": "kiro"},
+    "architecture": {"low": "kiro", "high": "kiro"},
+    "code_review": {"low": "kiro", "high": "kiro"},
+    "game_code": {"low": "antigravity", "high": "antigravity"},
+    "model_motion_vfx": {"low": "antigravity", "high": "antigravity"},
+    "config_data": {"low": "script", "high": "dsh_codearts"},
+    "test_cases": {"low": "dsh_codearts", "high": "kiro"},
+    "playtest": {"low": "human", "high": "human"},
+    "signoff": {"low": "human", "high": "human"}
+  },
+  "paid_routes": ["dsh_codearts"],
+  "allowed_paid": ["dsh_codearts"]
+}

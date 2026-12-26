@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MC-Factory Animation Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["sourceCharacter", "targetCharacter", "weaponTemplate", "clipsAnalyzed", "anomalies", "summary"],
+  "properties": {
+    "sourceCharacter": { "type": "string" },
+    "targetCharacter": { "type": "string" },
+    "weaponTemplate": { "type": "string" },
+    "clipsAnalyzed": { "type": "integer", "minimum": 0 },
+    "anomalies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["clip", "frame", "bone", "kind", "deviation", "unit", "severity"],
+        "properties": {
+          "clip": { "type": "string" },
+          "frame": { "type": "integer", "minimum": 0 },
+          "bone": { "type": "string" },
+          "kind": { "type": "string", "enum": ["wrist_twist", "joint_twist", "foot_slide", "weapon_clip", "tip_drift", "ik_unreachable", "impact_drift"] },
+          "deviation": { "type": "number", "minimum": 0 },
+          "unit": { "type": "string", "enum": ["deg", "px"] },
+          "severity": { "type": "string", "enum": ["info", "warn", "error"] }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["info", "warn", "error", "passed", "cacheHit"],
+      "properties": {
+        "info": { "type": "integer", "minimum": 0 },
+        "warn": { "type": "integer", "minimum": 0 },
+        "error": { "type": "integer", "minimum": 0 },
+        "passed": { "type": "boolean" },
+        "cacheHit": { "type": "boolean" }
+      }
+    }
+  }
+}

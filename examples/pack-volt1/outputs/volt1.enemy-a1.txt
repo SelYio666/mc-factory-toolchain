@@ -1,0 +1,168 @@
+```json
+[
+  {
+    "id": "spark_wisp",
+    "displayName": "电弧小精灵",
+    "archetype": "fast",
+    "hp": 340,
+    "atk": 78,
+    "def": 22,
+    "speed": 0.85,
+    "shield": 15,
+    "reach": 2.5,
+    "aggroRange": 16,
+    "leashRange": 28,
+    "telegraphTicks": 16,
+    "multiplayerTargetSwitch": true,
+    "behaviors": ["patrol", "alert", "chase", "melee_attack", "strafe", "retreat", "leap_attack", "multiplayer_switch"],
+    "attacks": [
+      {
+        "id": "arc_dash",
+        "range": 2.5,
+        "telegraphTicks": 16,
+        "hitTick": 18,
+        "durationTicks": 26,
+        "damageMul": 1.4,
+        "cooldownTicks": 44
+      },
+      {
+        "id": "static_pulse",
+        "range": 3.0,
+        "telegraphTicks": 18,
+        "hitTick": 21,
+        "durationTicks": 24,
+        "damageMul": 0.9,
+        "cooldownTicks": 50
+      }
+    ],
+    "drops": [
+      { "item": "redstone", "count": 3, "chance": 0.7, "dedupKey": "spark_wisp_redstone" },
+      { "item": "copper_ingot", "count": 2, "chance": 0.45, "dedupKey": "spark_wisp_copper" },
+      { "item": "glowstone_dust", "count": 2, "chance": 0.3, "dedupKey": "spark_wisp_glowstone" }
+    ]
+  },
+  {
+    "id": "thunder_archer",
+    "displayName": "雷弓哨兵",
+    "archetype": "ranged",
+    "hp": 380,
+    "atk": 88,
+    "def": 30,
+    "speed": 0.5,
+    "shield": 40,
+    "reach": 14,
+    "aggroRange": 22,
+    "leashRange": 34,
+    "telegraphTicks": 20,
+    "multiplayerTargetSwitch": true,
+    "behaviors": ["patrol", "alert", "strafe", "ranged_attack", "retreat", "multiplayer_switch"],
+    "attacks": [
+      {
+        "id": "lightning_arrow",
+        "range": 16,
+        "telegraphTicks": 20,
+        "hitTick": 24,
+        "durationTicks": 32,
+        "damageMul": 1.2,
+        "cooldownTicks": 42
+      },
+      {
+        "id": "charged_shot",
+        "range": 20,
+        "telegraphTicks": 26,
+        "hitTick": 30,
+        "durationTicks": 38,
+        "damageMul": 1.5,
+        "cooldownTicks": 40
+      }
+    ],
+    "drops": [
+      { "item": "arrow", "count": 12, "chance": 0.85, "dedupKey": "thunder_archer_arrow" },
+      { "item": "string", "count": 3, "chance": 0.6, "dedupKey": "thunder_archer_string" },
+      { "item": "iron_ingot", "count": 2, "chance": 0.35, "dedupKey": "thunder_archer_iron" }
+    ]
+  },
+  {
+    "id": "storm_golem",
+    "displayName": "风暴石像",
+    "archetype": "heavy",
+    "hp": 460,
+    "atk": 100,
+    "def": 58,
+    "speed": 0.15,
+    "shield": 55,
+    "reach": 4,
+    "aggroRange": 18,
+    "leashRange": 30,
+    "telegraphTicks": 30,
+    "multiplayerTargetSwitch": false,
+    "behaviors": ["patrol", "alert", "chase", "melee_attack", "aoe_attack", "shield", "shield_break", "enrage", "leash_reset"],
+    "attacks": [
+      {
+        "id": "thunder_smash",
+        "range": 4.5,
+        "telegraphTicks": 30,
+        "hitTick": 34,
+        "durationTicks": 44,
+        "damageMul": 1.5,
+        "cooldownTicks": 36
+      },
+      {
+        "id": "lightning_roar",
+        "range": 5.0,
+        "telegraphTicks": 28,
+        "hitTick": 33,
+        "durationTicks": 40,
+        "damageMul": 1.1,
+        "cooldownTicks": 30
+      }
+    ],
+    "drops": [
+      { "item": "cobblestone", "count": 8, "chance": 0.9, "dedupKey": "storm_golem_cobblestone" },
+      { "item": "iron_ingot", "count": 3, "chance": 0.55, "dedupKey": "storm_golem_iron" },
+      { "item": "copper_block", "count": 1, "chance": 0.2, "dedupKey": "storm_golem_copper_block" }
+    ]
+  },
+  {
+    "id": "gale_harpy",
+    "displayName": "疾风鹰身女妖",
+    "archetype": "flying",
+    "hp": 320,
+    "atk": 70,
+    "def": 20,
+    "speed": 0.7,
+    "shield": 10,
+    "reach": 6,
+    "aggroRange": 20,
+    "leashRange": 32,
+    "telegraphTicks": 15,
+    "multiplayerTargetSwitch": true,
+    "behaviors": ["patrol", "alert", "chase", "melee_attack", "charge", "strafe", "retreat", "multiplayer_switch"],
+    "attacks": [
+      {
+        "id": "dive_slam",
+        "range": 3.0,
+        "telegraphTicks": 15,
+        "hitTick": 17,
+        "durationTicks": 22,
+        "damageMul": 1.3,
+        "cooldownTicks": 42
+      },
+      {
+        "id": "wind_blade",
+        "range": 7.0,
+        "telegraphTicks": 18,
+        "hitTick": 22,
+        "durationTicks": 26,
+        "damageMul": 0.85,
+        "cooldownTicks": 46
+      }
+    ],
+    "drops": [
+      { "item": "feather", "count": 6, "chance": 0.8, "dedupKey": "gale_harpy_feather" },
+      { "item": "leather", "count": 2, "chance": 0.4, "dedupKey": "gale_harpy_leather" },
+      { "item": "iron_nugget", "count": 5, "chance": 0.5, "dedupKey": "gale_harpy_nugget" }
+    ]
+  }
+]
+```
