@@ -3,17 +3,17 @@
   python produce.py <batch_id> <theme> <element> [--enemies 4 --vfx 4] [--minutes 40] [--no-game]
 
 Steps, each written to <toolchain>/pack-<batch_id>/PRODUCE.log; a step that fails stops the run:
-  1 plan      batch_templates.content_pack (game number ranges, element palette), approved as "owner"
+  1 plan      batch_templates.content_pack (game number ranges, element palette), approved only with `--approve`
   2 make      autopilot: send -> auto check -> AI review -> repair -> next wave (owner delegated AI review)
   3 export    export_pack -> <toolchain>/export-<batch_id>  (+ TsubuNova flipbooks)
   4 dryrun    chapter_dryrun: every branch reaches `complete`
-  5 game      Minecraft client check: spawn, VFX, boss phases, whole chapter (needs ~3 GB free memory)
+  5 game      Minecraft client check: spawn, VFX, boss phases, whole chapter (needs ~3 GiB free disk space)
 Running it again on the same batch continues where it stopped; finished steps are not repeated.
 """
 from __future__ import annotations
 
 import argparse
-import ctypes
+import shutil
 import json
 import os
 import re
@@ -26,6 +26,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import autopilot  # noqa: E402
 import batch_templates as bt  # noqa: E402
+import config  # noqa: E402
 import chapter_dryrun  # noqa: E402
 import export_pack  # noqa: E402
 import scale as sc  # noqa: E402
@@ -33,20 +34,32 @@ import toolchain_plan as tp  # noqa: E402
 from wave_runner import WaveRunner  # noqa: E402
 
 ROOT = HERE.parent
-OUTPUTS = ROOT.parents[1]
-MOD = Path(os.environ.get("FACTORY_MOD") or (OUTPUTS / "MC-Factory" / "work" / "n5_v13_factory"))
-WORKSHOP = Path(os.environ.get("FACTORY_WORKSHOP") or (OUTPUTS / "MC-Workshop"))
-RUNS = Path(os.environ.get("FACTORY_FOREMAN") or (Path.home() / "Documents" / "新建文件夹" / "codex-foreman")) / "runs"
+_PATHS = config.load_paths()
+MOD = _PATHS.mod
+WORKSHOP = _PATHS.workshop
+RUNS = _PATHS.foreman / "runs"
 
 
-def free_gb() -> float:
-    class MS(ctypes.Structure):
-        _fields_ = [("l", ctypes.c_ulong), ("load", ctypes.c_ulong), ("total", ctypes.c_ulonglong),
-                    ("avail", ctypes.c_ulonglong), ("tp", ctypes.c_ulonglong), ("ap", ctypes.c_ulonglong),
-                    ("tv", ctypes.c_ulonglong), ("av", ctypes.c_ulonglong), ("ave", ctypes.c_ulonglong)]
-    m = MS(); m.l = ctypes.sizeof(MS)
-    ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m))
-    return m.avail / 2**30
+def free_gb(path: Path | None = None) -> float:
+    """Return free disk space in GiB using the cross-platform standard library."""
+    target = Path(path or ROOT)
+    while not target.exists() and target != target.parent:
+        target = target.parent
+    return shutil.disk_usage(target).free / 2**30
+
+
+def ensure_plan_approval(batch: Path, runs: Path, owner: str, approve: bool) -> bool:
+    w = WaveRunner(Path(batch), Path(runs), None)
+    try:
+        status = w.status()
+        if status["approved"]:
+            return True
+        if not approve:
+            return False
+        w.approve(w.fp, owner)
+        return True
+    finally:
+        w.close()
 
 
 def main(argv=None) -> int:
@@ -59,6 +72,7 @@ def main(argv=None) -> int:
     ap.add_argument("--minutes", type=float, default=40)
     ap.add_argument("--max-repairs", type=int, default=4)
     ap.add_argument("--owner", default="owner")
+    ap.add_argument("--approve", action="store_true", help="approve a newly generated or pending plan")
     ap.add_argument("--no-game", action="store_true")
     a = ap.parse_args(argv)
     batch = ROOT / f"pack-{a.batch_id}"
@@ -78,14 +92,13 @@ def main(argv=None) -> int:
                                routes={"boss": "antigravity", "chapter": "antigravity"},
                                scale=sc.derive(), element=a.element)
         (batch / "plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
-        w = WaveRunner(batch, RUNS, None)
-        try:
-            w.approve(w.fp, a.owner)
-        finally:
-            w.close()
-        log(f"PLAN {len(plan)} tickets, approved")
+    if not ensure_plan_approval(batch, RUNS, a.owner, a.approve):
+        log("PLAN awaiting human approval; rerun with --approve after reviewing the plan")
+        return 2
+    log(f"PLAN {len(json.loads((batch / 'plan.json').read_text(encoding='utf-8')))} tickets, approved")
     # 2 make
-    autopilot.main([str(batch), "--owner", a.owner, "--minutes", str(a.minutes), "--max-repairs", str(a.max_repairs)])
+    autopilot.main([str(batch), "--owner", a.owner, "--minutes", str(a.minutes),
+                    "--max-repairs", str(a.max_repairs), "--runs", str(RUNS)])
     w = WaveRunner(batch, RUNS, None)
     try:
         st = {t["id"]: t["state"] for t in w.status()["tickets"]}
@@ -98,7 +111,14 @@ def main(argv=None) -> int:
         return 2
     # 3 export
     if not dest.exists():
-        rep = export_pack.export([f"{batch}::{a.element}"], dest, element=a.element, flipbooks=True)
+        asset_root = batch / "assets"
+        asset_manifest = batch / "assets_manifest.json"
+        if asset_root.exists() != asset_manifest.is_file():
+            log("STOP assets and assets_manifest.json must be supplied together")
+            return 2
+        rep = export_pack.export([f"{batch}::{a.element}"], dest, element=a.element, flipbooks=True,
+                                 asset_root=asset_root if asset_root.is_dir() else None,
+                                 asset_manifest=asset_manifest if asset_manifest.is_file() else None)
         log(f"EXPORT enemies={rep['added_enemies']} vfx={len(rep['vfx'])} chapters={[c['id'] for c in rep.get('chapters', [])]}"
             f" out_of_range={rep['out_of_range']}")
     # 4 dryrun
@@ -110,8 +130,14 @@ def main(argv=None) -> int:
         log("DONE (game check skipped)")
         return 0
     # 5 game
-    if free_gb() < 3.0:
-        log(f"STOP only {free_gb():.1f} GB free; the game check needs ~3 GB. Run again later.")
+    if not MOD.is_dir():
+        log(f"STOP FACTORY_MOD must point to a mod project for the game check: {MOD}")
+        return 5
+    if not WORKSHOP.is_dir():
+        log(f"STOP FACTORY_WORKSHOP must point to the runtime tools for the game check: {WORKSHOP}")
+        return 5
+    if free_gb(MOD) < 3.0:
+        log(f"STOP only {free_gb(MOD):.1f} GiB disk space free; the game check needs ~3 GiB. Run again later.")
         return 4
     bal = json.loads((dest / "assets" / "mc_cast" / "balance.json").read_text(encoding="utf-8"))
     rep = json.loads((dest / "EXPORT_REPORT.json").read_text(encoding="utf-8"))

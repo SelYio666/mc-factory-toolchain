@@ -18,14 +18,14 @@ import re
 import zipfile
 from pathlib import Path
 
-DEFAULT_ZIP = (Path(__file__).resolve().parents[3] / "MC-Workshop" / "vendor" / "tsubunova-5.0.1"
-               / "TsubuNova-Flipbooks.zip")
+import config
+
+DEFAULT_ZIP = config.load_paths().flipbooks
 ZIP_SHA256 = "fe0d6c4d14c4fdec1ea33e79b60044af074187f52cb66513e1d7b18939a462a0"
 ROOT = "TsubuNova-5.0.1-Flipbooks/"
 MAP_FILE = Path(__file__).resolve().parent / "flipbook_map.json"
 MAX_LIFE = 40  # ticks; longer flipbooks are played faster
-if os.environ.get("FACTORY_FLIPBOOKS"):
-    DEFAULT_ZIP = Path(os.environ["FACTORY_FLIPBOOKS"])
+# DEFAULT_ZIP is resolved centrally by config.load_paths().
 
 
 def _id(name: str) -> str:

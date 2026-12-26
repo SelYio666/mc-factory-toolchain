@@ -26,6 +26,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import checks  # noqa: E402
+import config  # noqa: E402
 import foreman_io as fio  # noqa: E402
 import toolchain_plan as tp  # noqa: E402
 from usage_ledger import UsageLedger  # noqa: E402
@@ -410,7 +411,7 @@ def open_batch(batch: Path, runs: Path, launcher=None):
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="wave_runner")
     p.add_argument("batch")
-    p.add_argument("--runs", default=str(fio.DEFAULT_FOREMAN / "runs"))
+    p.add_argument("--runs", default=str(config.load_paths().foreman / "runs"))
     p.add_argument("--live", action="store_true", help="allow send/tick to start real Foreman jobs")
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("preview"); s.add_argument("--prompts", action="store_true", help="also print each ticket's prompt")

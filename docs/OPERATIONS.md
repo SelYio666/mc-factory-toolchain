@@ -4,10 +4,23 @@ The offline planner, validators, and tests work without external services. Live 
 
 ## Optional configuration
 
-- `FACTORY_FOREMAN` points to the Foreman executable or wrapper used by `wave_runner.py` and `ai_review.py`.
-- `FACTORY_WORKSHOP` points to the Minecraft workshop project when Java-side checks are enabled.
-- `FACTORY_MOD` points to the target mod project when Java-side checks are enabled.
-- `FACTORY_FLIPBOOKS` points to the optional TsubuNova Flipbooks archive when flipbook import is enabled.
+The open-source checkout uses folders under `work/` when these variables are unset. Set them when connecting the toolchain to a real project.
+
+- `FACTORY_FOREMAN` points to the Foreman directory that contains `foreman.mjs`.
+- `FACTORY_WORKSHOP` points to the Minecraft workshop directory with JDK, Gradle, and caches.
+- `FACTORY_MOD` points to the target mod project.
+- `FACTORY_MOD_SRC` points to `EnemyCatalog.java` when Java-side export checks are enabled. If it is unset, the path is derived from `FACTORY_MOD`.
+- `FACTORY_FLIPBOOKS` points to the optional TsubuNova Flipbooks archive.
+
+A PowerShell setup can look like this.
+
+```powershell
+$env:FACTORY_FOREMAN = 'D:\tools\foreman'
+$env:FACTORY_WORKSHOP = 'D:\Minecraft\MC-Workshop'
+$env:FACTORY_MOD = 'D:\Minecraft\MC-Factory'
+$env:FACTORY_MOD_SRC = 'D:\Minecraft\MC-Factory\src\main\java\local\mccast\EnemyCatalog.java'
+$env:FACTORY_FLIPBOOKS = 'D:\Minecraft\vendor\TsubuNova-Flipbooks.zip'
+```
 
 Keep credentials in the environment or a local secret manager. Do not put them in plans, prompts, logs, or committed files.
 
@@ -19,5 +32,7 @@ Keep credentials in the environment or a local secret manager. Do not put them i
 4. Send or submit local results.
 5. Collect and review results.
 6. Export only accepted content.
+
+`produce.py` stops after writing a new plan until it receives `--approve`. The export command can enforce the source asset licence manifest by passing `--asset-root` and `--asset-manifest` together. A private asset, unknown licence, missing origin, unsafe path, or hash mismatch stops the export before the output directory is created.
 
 The live commands intentionally require explicit approval and do not automatically retry or switch routes.

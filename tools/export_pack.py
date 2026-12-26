@@ -18,7 +18,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import asset_pack  # noqa: E402
 import checks  # noqa: E402
+import config  # noqa: E402
 import foreman_io as fio  # noqa: E402
 import scale as sc  # noqa: E402
 import toolchain_plan as tp  # noqa: E402
@@ -70,7 +72,8 @@ def _phases(x: dict) -> dict:
 
 
 def export(batch, out: Path, base_balance: Path = sc.DEFAULT_BALANCE, element: str = "neutral",
-           preview: bool = False, flipbooks: dict | None = None) -> dict:
+           preview: bool = False, flipbooks: dict | None = None, *,
+           asset_root: Path | None = None, asset_manifest: Path | None = None) -> dict:
     """flipbooks: preset -> TsubuNova flipbook name; mapped VFX also get a flipbook particle.
     batch: one batch folder or a list of them; enemies and VFX from all of them go into one pack."""
     # "dir::fire" gives one batch its own element; a plain dir uses `element`
@@ -90,9 +93,25 @@ def export(batch, out: Path, base_balance: Path = sc.DEFAULT_BALANCE, element: s
     base_bytes = Path(base_balance).read_bytes()
     bal = json.loads(base_bytes.decode("utf-8-sig"))
     game_scale = sc.derive(Path(base_balance))
+    if (asset_root is None) != (asset_manifest is None):
+        raise asset_pack.AssetError("asset_root and asset_manifest must be supplied together")
+    asset_report = None
+    if asset_root is not None:
+        manifest_path = Path(asset_manifest)
+        manifest_bytes = manifest_path.read_bytes()
+        manifest = json.loads(manifest_bytes.decode("utf-8-sig"))
+        items = asset_pack.check(Path(asset_root), manifest)
+        asset_report = {
+            "root": str(Path(asset_root).resolve()),
+            "manifest": str(manifest_path.resolve()),
+            "manifest_sha256": fio.sha256(manifest_bytes),
+            "files": [{k: v for k, v in item.items() if k != "file"} for item in items],
+        }
     report = {"batches": [str(b) for b in batches], "plan_fingerprints": {}, "preview": preview,
               "base_balance_sha256": fio.sha256(base_bytes), "added_enemies": [], "vfx": [],
               "sources": {}, "out_of_range": [], "skipped": []}
+    if asset_report is not None:
+        report["assets"] = asset_report
     vfx_out = []
     for bdir, el in pairs:
         n0 = len(vfx_out)
@@ -179,9 +198,9 @@ def _collect_batch(batch, preview, bal, game_scale, element, report, vfx_out):
 
 
 # ---------- load with the game's own EnemyCatalog ----------
-WORKSHOP = Path(os.environ.get("FACTORY_WORKSHOP") or (Path(__file__).resolve().parents[3] / "MC-Workshop"))
-MOD_SRC = (Path(__file__).resolve().parents[3] / "MC-Factory" / "work" / "n5_v12_playable" / "src" / "main" / "java"
-           / "local" / "mccast" / "EnemyCatalog.java")
+_PATHS = config.load_paths()
+WORKSHOP = _PATHS.workshop
+MOD_SRC = _PATHS.mod_src
 PROBE = """package local.mccast;
 public final class ExportProbe {
     public static void main(String[] a) {
@@ -199,20 +218,29 @@ public final class ExportProbe {
 
 def java_probe(out: Path, scratch: Path) -> str:
     """Compile the mod's real EnemyCatalog.java with gson and load the exported balance.json through it."""
-    jdk = WORKSHOP / "jdk21" / "bin"
-    gson = next((WORKSHOP / ".cache" / "caches" / "modules-2" / "files-2.1" / "com.google.code.gson").rglob("gson-*.jar"))
+    jdk = config.require_directory(WORKSHOP / "jdk21" / "bin", "FACTORY_WORKSHOP", "java-check")
+    javac = config.require_file(jdk / "javac.exe" if os.name == "nt" else jdk / "javac",
+                                "FACTORY_WORKSHOP", "java-check")
+    java = config.require_file(jdk / "java.exe" if os.name == "nt" else jdk / "java",
+                               "FACTORY_WORKSHOP", "java-check")
+    mod_src = config.require_file(MOD_SRC, "FACTORY_MOD_SRC", "java-check")
+    gson_candidates = list((WORKSHOP / ".cache" / "caches" / "modules-2" / "files-2.1" /
+                           "com.google.code.gson").rglob("gson-*.jar"))
+    if not gson_candidates:
+        raise FileNotFoundError("FACTORY_WORKSHOP does not contain a Gson jar for java-check")
+    gson = gson_candidates[0]
     rep = json.loads((Path(out) / "EXPORT_REPORT.json").read_text(encoding="utf-8"))
     scratch = Path(scratch)
     (scratch / "src" / "local" / "mccast").mkdir(parents=True, exist_ok=True)
-    (scratch / "src" / "local" / "mccast" / "EnemyCatalog.java").write_bytes(MOD_SRC.read_bytes())
+    (scratch / "src" / "local" / "mccast" / "EnemyCatalog.java").write_bytes(mod_src.read_bytes())
     (scratch / "src" / "local" / "mccast" / "ExportProbe.java").write_text(PROBE, encoding="utf-8")
     cls = scratch / "classes"
-    subprocess.run([str(jdk / "javac.exe"), "-encoding", "UTF-8", "-cp", str(gson), "-d", str(cls),
+    subprocess.run([str(javac), "-encoding", "UTF-8", "-cp", str(gson), "-d", str(cls),
                     str(scratch / "src" / "local" / "mccast" / "EnemyCatalog.java"),
                     str(scratch / "src" / "local" / "mccast" / "ExportProbe.java")], check=True,
                    capture_output=True, text=True)
     cp = ";".join([str(Path(out).resolve()), str(cls), str(gson)])
-    r = subprocess.run([str(jdk / "java.exe"), "-Xmx64m", "-cp", cp, "local.mccast.ExportProbe", *rep["added_enemies"]],
+    r = subprocess.run([str(java), "-Xmx64m", "-cp", cp, "local.mccast.ExportProbe", *rep["added_enemies"]],
                        capture_output=True, text=True, encoding="utf-8")
     if r.returncode != 0:
         raise RuntimeError(r.stdout + r.stderr)
@@ -228,13 +256,17 @@ def main(argv=None) -> int:
     ap.add_argument("--preview", action="store_true")
     ap.add_argument("--java-check", metavar="SCRATCH_DIR")
     ap.add_argument("--flipbooks", nargs="?", const="default", help="add TsubuNova flipbook particles (map file or default)")
+    ap.add_argument("--asset-root", help="root directory for source assets covered by the licence manifest")
+    ap.add_argument("--asset-manifest", help="JSON licence manifest for --asset-root")
     a = ap.parse_args(argv)
     try:
         fbmap = None
         if a.flipbooks:
             import flipbook_import as fb
             fbmap = True if a.flipbooks == "default" else fb.load_map(Path(a.flipbooks), a.element)
-        rep = export([Path(b) for b in a.batch], Path(a.out), Path(a.balance), a.element, a.preview, fbmap)
+        rep = export([Path(b) for b in a.batch], Path(a.out), Path(a.balance), a.element, a.preview, fbmap,
+                     asset_root=Path(a.asset_root) if a.asset_root else None,
+                     asset_manifest=Path(a.asset_manifest) if a.asset_manifest else None)
         if a.java_check and rep["added_enemies"]:
             rep["java_check"] = java_probe(Path(a.out), Path(a.java_check)).splitlines()
     except (tp.PlanError, tp.StateError, ValueError, OSError, RuntimeError) as ex:

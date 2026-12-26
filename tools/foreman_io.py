@@ -11,7 +11,9 @@ import subprocess
 import time
 from pathlib import Path
 
-DEFAULT_FOREMAN = Path(os.environ.get("FACTORY_FOREMAN") or (Path.home() / "Documents" / "新建文件夹" / "codex-foreman"))
+import config
+
+DEFAULT_FOREMAN = config.load_paths().foreman
 JOB_RE = re.compile(r"job-[a-z0-9]+-[a-z0-9]+")
 LAUNCH_RE = re.compile(r"已派单 (job-[a-z0-9]+-[a-z0-9]+)")
 
