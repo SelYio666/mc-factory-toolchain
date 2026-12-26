@@ -14,9 +14,16 @@ from pathlib import Path
 MC_FACTORY = Path(__file__).resolve().parents[1] / "vendor" / "mc_factory"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import scale as sc  # noqa: E402
-TAG_RE = re.compile(r"^\[check:(enemy|boss|chapter|vfx)\]")
+TAG_RE = re.compile(r"^\[check:(enemy|boss|chapter|vfx|character|weapon|skill|animation)\]")
 FENCE_RE = re.compile(r"```(?:json)?\s*\n(.*?)```", re.S)
 MAX_ERRORS = 20
+SCHEMA_CHECKS = {
+    "character": "character",
+    "weapon": "weapon",
+    "skill": "skill",
+    "animation": "animation_report",
+}
+ID_CHECK_KINDS = {"enemy", "boss", "chapter", "vfx", "character", "weapon", "skill"}
 
 
 def tag_of(summary: str) -> str | None:
@@ -115,10 +122,13 @@ def run_check(kind: str, text: str, known: dict[str, list[str]] | None = None, s
         items = _as_list(extract_json(text), kind)
     except ValueError as ex:
         return {"ok": False, "kind": kind, "items": 0, "errors": [str(ex)], "details": []}
-    bad = [x.get("id") for x in items if not isinstance(x.get("id"), str)]
-    if bad:
-        errors.append(f"id must be a string, got {[type(b).__name__ for b in bad]}")
-    ids = [x["id"] if isinstance(x.get("id"), str) else None for x in items]
+    if kind in ID_CHECK_KINDS:
+        bad = [x.get("id") for x in items if not isinstance(x.get("id"), str)]
+        if bad:
+            errors.append(f"id must be a string, got {[type(b).__name__ for b in bad]}")
+        ids = [x["id"] if isinstance(x.get("id"), str) else None for x in items]
+    else:
+        ids = []
     dup = sorted({i for i in ids if ids.count(i) > 1 and i is not None})
     if dup:
         errors.append(f"duplicate ids: {dup}")
@@ -126,7 +136,10 @@ def run_check(kind: str, text: str, known: dict[str, list[str]] | None = None, s
     if kind in ("enemy", "boss") and clash:
         errors.append(f"ids already used upstream: {clash}")
     for x in items:
-        label = x["id"] if isinstance(x.get("id"), str) else "?"
+        if kind == "animation":
+            label = x.get("targetCharacter") or "animation_report"
+        else:
+            label = x["id"] if isinstance(x.get("id"), str) else "?"
         try:
             if kind == "enemy":
                 r = validate_enemy(x)
@@ -156,6 +169,10 @@ def run_check(kind: str, text: str, known: dict[str, list[str]] | None = None, s
                             errors.append(f"{label}: node {n['id']} uses unknown enemies {miss}")
             elif kind == "vfx":
                 r = compile_vfx(x)
+            elif kind in SCHEMA_CHECKS:
+                schema_name = SCHEMA_CHECKS[kind]
+                validate_data(x, schema_name, label)
+                r = {"schema": schema_name, "id": x.get("id", label)}
             else:
                 raise KeyError(kind)
             details.append(r)

@@ -38,6 +38,8 @@ Keep credentials in the environment or a local secret manager. Do not put them i
 
 The live commands intentionally require explicit approval and do not automatically retry or switch routes.
 
+Answer checks accept `[check:enemy]`, `[check:boss]`, `[check:chapter]`, `[check:vfx]`, `[check:character]`, `[check:weapon]`, `[check:skill]`, and `[check:animation]` prefixes. The last four use the repository schemas for character, weapon, skill, and animation reports.
+
 ## Release receipts
 
 A release receipt records the plan, accepted reviewer answers, prompt files, reviewer job IDs, model and credit metadata, optional export and game-check reports, and SHA-256 hashes for every recorded artifact. It makes a release review reproducible after the batch has left the active workspace.

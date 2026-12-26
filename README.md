@@ -9,7 +9,7 @@ This repository contains the v13.2 toolchain, the small validator modules it nee
 - Generate repeatable content plans from templates
 - Schedule dependent work in waves with route and approval gates
 - Keep a local SQLite state machine for each batch
-- Validate enemy, boss, chapter, and VFX answers
+- Validate enemy, boss, chapter, VFX, character, weapon, skill, and animation answers
 - Apply balance ranges from the included reference table
 - Review and export accepted content into mod data
 - Produce, verify, and replay a SHA-256 release receipt
