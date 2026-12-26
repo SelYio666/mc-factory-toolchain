@@ -50,10 +50,10 @@ python -B -X utf8 tools\batch_templates.py VOLT-02 "雷暴高塔" work\volt-02 -
 For a complete production run, review the generated plan first. Pass `--approve` only after that review.
 
 ```powershell
-python -B -X utf8 tools\produce.py VOLT-02 "雷暴高塔" volt --approve --no-game
+python -B -X utf8 tools\produce.py VOLT-02 "雷暴高塔" volt --approve --source-audit D:\Minecraft\sources\volt.zip --no-game
 ```
 
-The live `send`, `collect`, and `review` operations require the external Foreman setup described in `docs\OPERATIONS.md`. Runtime paths are read from `FACTORY_*` environment variables.
+The live `send`, `collect`, and `review` operations require the external Foreman setup described in `docs\OPERATIONS.md`. Runtime paths are read from `FACTORY_*` environment variables. Add `--source-audit <directory-or-zip>` to an export when the batch uses external PMX or VMD sources.
 
 ## Layout
 

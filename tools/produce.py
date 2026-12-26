@@ -73,6 +73,7 @@ def main(argv=None) -> int:
     ap.add_argument("--max-repairs", type=int, default=4)
     ap.add_argument("--owner", default="owner")
     ap.add_argument("--approve", action="store_true", help="approve a newly generated or pending plan")
+    ap.add_argument("--source-audit", help="directory or ZIP to audit before export")
     ap.add_argument("--no-game", action="store_true")
     a = ap.parse_args(argv)
     batch = ROOT / f"pack-{a.batch_id}"
@@ -118,7 +119,8 @@ def main(argv=None) -> int:
             return 2
         rep = export_pack.export([f"{batch}::{a.element}"], dest, element=a.element, flipbooks=True,
                                  asset_root=asset_root if asset_root.is_dir() else None,
-                                 asset_manifest=asset_manifest if asset_manifest.is_file() else None)
+                                 asset_manifest=asset_manifest if asset_manifest.is_file() else None,
+                                 source_audit_path=Path(a.source_audit) if a.source_audit else None)
         log(f"EXPORT enemies={rep['added_enemies']} vfx={len(rep['vfx'])} chapters={[c['id'] for c in rep.get('chapters', [])]}"
             f" out_of_range={rep['out_of_range']}")
     # 4 dryrun

@@ -20,6 +20,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import asset_pack  # noqa: E402
 import checks  # noqa: E402
+import source_audit  # noqa: E402
 import config  # noqa: E402
 import foreman_io as fio  # noqa: E402
 import scale as sc  # noqa: E402
@@ -73,7 +74,8 @@ def _phases(x: dict) -> dict:
 
 def export(batch, out: Path, base_balance: Path = sc.DEFAULT_BALANCE, element: str = "neutral",
            preview: bool = False, flipbooks: dict | None = None, *,
-           asset_root: Path | None = None, asset_manifest: Path | None = None) -> dict:
+           asset_root: Path | None = None, asset_manifest: Path | None = None,
+           source_audit_path: Path | None = None) -> dict:
     """flipbooks: preset -> TsubuNova flipbook name; mapped VFX also get a flipbook particle.
     batch: one batch folder or a list of them; enemies and VFX from all of them go into one pack."""
     # "dir::fire" gives one batch its own element; a plain dir uses `element`
@@ -96,6 +98,26 @@ def export(batch, out: Path, base_balance: Path = sc.DEFAULT_BALANCE, element: s
     if (asset_root is None) != (asset_manifest is None):
         raise asset_pack.AssetError("asset_root and asset_manifest must be supplied together")
     asset_report = None
+    source_report = None
+    if source_audit_path is not None:
+        audited = source_audit.audit(Path(source_audit_path))
+        issues = (audited["invalid_paths"] or audited["duplicate_paths"] or
+                  audited["duplicate_names"] or audited["missing_textures"])
+        if issues:
+            raise tp.StateError(
+                "source audit failed: " + json.dumps({
+                    "invalid_paths": audited["invalid_paths"],
+                    "duplicate_paths": audited["duplicate_paths"],
+                    "duplicate_names": audited["duplicate_names"],
+                    "missing_textures": audited["missing_textures"],
+                }, ensure_ascii=False)
+            )
+        source_report = {
+            "source": audited["source"],
+            "source_kind": audited["source_kind"],
+            "source_sha256": audited["source_sha256"],
+            "entries": len(audited["entries"]),
+        }
     if asset_root is not None:
         manifest_path = Path(asset_manifest)
         manifest_bytes = manifest_path.read_bytes()
@@ -110,6 +132,8 @@ def export(batch, out: Path, base_balance: Path = sc.DEFAULT_BALANCE, element: s
     report = {"batches": [str(b) for b in batches], "plan_fingerprints": {}, "preview": preview,
               "base_balance_sha256": fio.sha256(base_bytes), "added_enemies": [], "vfx": [],
               "sources": {}, "out_of_range": [], "skipped": []}
+    if source_report is not None:
+        report["source_audit"] = source_report
     if asset_report is not None:
         report["assets"] = asset_report
     vfx_out = []
@@ -258,6 +282,7 @@ def main(argv=None) -> int:
     ap.add_argument("--flipbooks", nargs="?", const="default", help="add TsubuNova flipbook particles (map file or default)")
     ap.add_argument("--asset-root", help="root directory for source assets covered by the licence manifest")
     ap.add_argument("--asset-manifest", help="JSON licence manifest for --asset-root")
+    ap.add_argument("--source-audit", help="directory or ZIP to audit before export")
     a = ap.parse_args(argv)
     try:
         fbmap = None
@@ -266,7 +291,8 @@ def main(argv=None) -> int:
             fbmap = True if a.flipbooks == "default" else fb.load_map(Path(a.flipbooks), a.element)
         rep = export([Path(b) for b in a.batch], Path(a.out), Path(a.balance), a.element, a.preview, fbmap,
                      asset_root=Path(a.asset_root) if a.asset_root else None,
-                     asset_manifest=Path(a.asset_manifest) if a.asset_manifest else None)
+                     asset_manifest=Path(a.asset_manifest) if a.asset_manifest else None,
+                     source_audit_path=Path(a.source_audit) if a.source_audit else None)
         if a.java_check and rep["added_enemies"]:
             rep["java_check"] = java_probe(Path(a.out), Path(a.java_check)).splitlines()
     except (tp.PlanError, tp.StateError, ValueError, OSError, RuntimeError) as ex:

@@ -5,6 +5,7 @@ import unittest
 import asset_pack
 import export_pack
 import produce
+import toolchain_plan as tp
 from test_checks import VFX, fence
 from test_export import PLAN, game_enemy
 from test_wave_runner import Base
@@ -52,6 +53,17 @@ class ExportAssetGate(Base):
         root, _ = self._manifest()
         with self.assertRaises(asset_pack.AssetError):
             export_pack.export(self.batch, self.out, asset_root=root)
+
+
+    def test_source_audit_blocks_missing_texture_before_export(self):
+        source = Path(self.tmp.name) / "source"
+        source.mkdir()
+        (source / "hero.pmx").write_bytes(b"PMX textures/missing.png")
+        self.w.review("E", "owner", True)
+        self.w.review("V", "owner", True)
+        with self.assertRaisesRegex(tp.StateError, "source audit failed"):
+            export_pack.export(self.batch, self.out, source_audit_path=source)
+        self.assertFalse(self.out.exists())
 
     def test_valid_manifest_is_recorded_in_export_report(self):
         root, manifest = self._manifest()
