@@ -7,7 +7,7 @@ Steps, each written to <toolchain>/pack-<batch_id>/PRODUCE.log; a step that fail
   2 make      autopilot: send -> auto check -> AI review -> repair -> next wave (owner delegated AI review)
   3 export    export_pack -> <toolchain>/export-<batch_id>  (+ TsubuNova flipbooks)
   4 dryrun    chapter_dryrun: every branch reaches `complete`
-  5 game      Minecraft client check: spawn, VFX, boss phases, whole chapter (needs ~3 GiB free disk space)
+  5 game      Minecraft client check: spawn, VFX, boss phases, whole chapter (needs ~3 GiB free disk space and memory)
 Running it again on the same batch continues where it stopped; finished steps are not repeated.
 """
 from __future__ import annotations
@@ -46,6 +46,38 @@ def free_gb(path: Path | None = None) -> float:
     while not target.exists() and target != target.parent:
         target = target.parent
     return shutil.disk_usage(target).free / 2**30
+
+
+def available_memory_gb() -> float | None:
+    """Return available physical memory in GiB when the host exposes it."""
+    if os.name == "nt":
+        import ctypes
+
+        class MemoryStatus(ctypes.Structure):
+            _fields_ = [
+                ("length", ctypes.c_ulong), ("memory_load", ctypes.c_ulong),
+                ("total", ctypes.c_ulonglong), ("available", ctypes.c_ulonglong),
+                ("page_total", ctypes.c_ulonglong), ("page_available", ctypes.c_ulonglong),
+                ("virtual_total", ctypes.c_ulonglong), ("virtual_available", ctypes.c_ulonglong),
+                ("extended", ctypes.c_ulonglong),
+            ]
+
+        status = MemoryStatus()
+        status.length = ctypes.sizeof(MemoryStatus)
+        if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+            return status.available / 2**30
+        return None
+    if hasattr(os, "sysconf"):
+        try:
+            return (os.sysconf("SC_AVPHYS_PAGES") * os.sysconf("SC_PAGE_SIZE")) / 2**30
+        except (ValueError, OSError):
+            pass
+    meminfo = Path("/proc/meminfo")
+    if meminfo.is_file():
+        for line in meminfo.read_text(encoding="ascii", errors="ignore").splitlines():
+            if line.startswith("MemAvailable:"):
+                return int(line.split()[1]) / 2**20
+    return None
 
 
 def ensure_plan_approval(batch: Path, runs: Path, owner: str, approve: bool) -> bool:
@@ -138,8 +170,13 @@ def main(argv=None) -> int:
     if not WORKSHOP.is_dir():
         log(f"STOP FACTORY_WORKSHOP must point to the runtime tools for the game check: {WORKSHOP}")
         return 5
-    if free_gb(MOD) < 3.0:
-        log(f"STOP only {free_gb(MOD):.1f} GiB disk space free; the game check needs ~3 GiB. Run again later.")
+    disk_free = free_gb(MOD)
+    if disk_free < 3.0:
+        log(f"STOP only {disk_free:.1f} GiB disk space free; the game check needs ~3 GiB. Run again later.")
+        return 4
+    memory_free = available_memory_gb()
+    if memory_free is not None and memory_free < 3.0:
+        log(f"STOP only {memory_free:.1f} GiB memory available; the game check needs ~3 GiB. Run again later.")
         return 4
     bal = json.loads((dest / "assets" / "mc_cast" / "balance.json").read_text(encoding="utf-8"))
     rep = json.loads((dest / "EXPORT_REPORT.json").read_text(encoding="utf-8"))

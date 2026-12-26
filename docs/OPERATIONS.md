@@ -33,6 +33,6 @@ Keep credentials in the environment or a local secret manager. Do not put them i
 5. Collect and review results.
 6. Export only accepted content.
 
-`produce.py` stops after writing a new plan until it receives `--approve`. The export command can enforce the source asset licence manifest by passing `--asset-root` and `--asset-manifest` together. A private asset, unknown licence, missing origin, unsafe path, or hash mismatch stops the export before the output directory is created. Pass `--source-audit` for a PMX or VMD package. The audit records file hashes and rejects unsafe paths, duplicate names, and missing texture references.
+`produce.py` stops after writing a new plan until it receives `--approve`. The game step checks both free disk space and available memory when the host exposes a memory probe. The export command can enforce the source asset licence manifest by passing `--asset-root` and `--asset-manifest` together. A private asset, unknown licence, missing origin, unsafe path, or hash mismatch stops the export before the output directory is created. Pass `--source-audit` for a PMX or VMD package. The audit records file hashes and rejects unsafe paths, duplicate names, and missing texture references.
 
 The live commands intentionally require explicit approval and do not automatically retry or switch routes.
