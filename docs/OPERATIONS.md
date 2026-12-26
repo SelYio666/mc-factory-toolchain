@@ -40,6 +40,24 @@ The live commands intentionally require explicit approval and do not automatical
 
 Answer checks accept `[check:enemy]`, `[check:boss]`, `[check:chapter]`, `[check:vfx]`, `[check:character]`, `[check:weapon]`, `[check:skill]`, and `[check:animation]` prefixes. The last four use the repository schemas for character, weapon, skill, and animation reports.
 
+## GameTest evidence
+
+Use `gametest_report.py` to normalize the result formats commonly produced by NeoForge, Gradle test tasks, and local GameTest runs. The command accepts JUnit XML, JSON result files, and logs containing explicit `[GameTest] PASS`, `[GameTest] FAIL`, or `[GameTest] SKIP` markers. It writes a normalized summary with SHA-256 hashes for the input sources.
+
+```powershell
+python -B -X utf8 tools\gametest_report.py `
+  run\TEST-gametest.xml run\latest.log `
+  --output run\GAME_TEST_REPORT.json
+
+python -B -X utf8 tools\release_receipt.py create `
+  work\volt-02 `
+  work\volt-02\RELEASE_RECEIPT.json `
+  --export-dir work\volt-02\export `
+  --gamecheck work\volt-02\run\GAME_TEST_REPORT.json
+```
+
+A failed test makes the report command exit with code `1`, so it can be used as a CI gate. A report containing only skipped tests has status `SKIP` and exits successfully for workflows that allow an unavailable optional suite. The portable report format is described in [`gametest_report.schema.json`](gametest_report.schema.json).
+
 ## Release receipts
 
 A release receipt records the plan, accepted reviewer answers, prompt files, reviewer job IDs, model and credit metadata, optional export and game-check reports, and SHA-256 hashes for every recorded artifact. It makes a release review reproducible after the batch has left the active workspace.

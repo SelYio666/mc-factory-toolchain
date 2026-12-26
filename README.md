@@ -13,6 +13,7 @@ This repository contains the v13.2 toolchain, the small validator modules it nee
 - Apply balance ranges from the included reference table
 - Review and export accepted content into mod data
 - Produce, verify, and replay a SHA-256 release receipt
+- Normalize NeoForge GameTest, JUnit, JSON, and log results into release evidence
 - Run the offline test suite without external AI services
 
 ## Requirements
@@ -74,6 +75,8 @@ The live `send`, `collect`, and `review` operations require the external Foreman
 | `examples/export-volt1/` | Reference exported mod data and particle textures |
 | `docs/OPERATIONS.md` | Live-operation setup, release receipts, and safety notes |
 | `docs/release_receipt.schema.json` | JSON Schema for portable release receipts |
+| `docs/gametest_report.schema.json` | JSON Schema for normalized GameTest evidence |
+| `docs/REFERENCE_PROJECTS.md` | Reusable upstream projects and license boundaries |
 
 ## Privacy and generated state
 
