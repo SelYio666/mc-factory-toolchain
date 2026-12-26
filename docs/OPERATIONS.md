@@ -40,6 +40,25 @@ The live commands intentionally require explicit approval and do not automatical
 
 Answer checks accept `[check:enemy]`, `[check:boss]`, `[check:chapter]`, `[check:vfx]`, `[check:character]`, `[check:weapon]`, `[check:skill]`, and `[check:animation]` prefixes. The last four use the repository schemas for character, weapon, skill, and animation reports.
 
+## NeoForge project template
+
+Generate a fresh NeoForge 1.21.1 project without copying the upstream MDK source tree into this repository. The generator creates ModDevGradle configuration, Java 21 settings, data and GameTest run configurations, mod metadata, a smoke GameTest, and a small README. It refuses to write into an existing directory.
+
+```powershell
+python -B -X utf8 tools\neoforge_template.py .\work\sunmint-mod `
+  --mod-id sunmint `
+  --mod-name "Sun Mint" `
+  --group-id local.sunmint `
+  --version 0.1.0 `
+  --license MIT
+
+Set-Location .\work\sunmint-mod
+gradle runGameTestServer
+gradle build
+```
+
+The default versions are Minecraft 1.21.1, NeoForge 21.1.268, ModDevGradle 2.0.151, Parchment mappings 2024.11.17, and Java 21. Pass the version options when a project needs a different compatible set. The generated project deliberately omits the Gradle wrapper binary. Run `gradle wrapper` inside the generated project when you want to pin a wrapper distribution.
+
 ## GameTest evidence
 
 Use `gametest_report.py` to normalize the result formats commonly produced by NeoForge, Gradle test tasks, and local GameTest runs. The command accepts JUnit XML, JSON result files, and logs containing explicit `[GameTest] PASS`, `[GameTest] FAIL`, or `[GameTest] SKIP` markers. It writes a normalized summary with SHA-256 hashes for the input sources.

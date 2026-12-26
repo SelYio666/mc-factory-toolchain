@@ -14,6 +14,7 @@ This repository contains the v13.2 toolchain, the small validator modules it nee
 - Review and export accepted content into mod data
 - Produce, verify, and replay a SHA-256 release receipt
 - Normalize NeoForge GameTest, JUnit, JSON, and log results into release evidence
+- Generate a minimal NeoForge 1.21.1 ModDevGradle project with a smoke GameTest
 - Run the offline test suite without external AI services
 
 ## Requirements
@@ -68,7 +69,7 @@ The live `send`, `collect`, and `review` operations require the external Foreman
 
 | Path | Purpose |
 | --- | --- |
-| `tools/` | Planning, dispatch, validation, review, export, and tests |
+| `tools/` | Planning, dispatch, validation, review, export, project generation, and tests |
 | `vendor/mc_factory/` | Minimal validator modules used by `tools/checks.py` |
 | `assets/balance.json` | Reference enemy balance table used by range checks |
 | `examples/pack-volt1/` | Reproducible plan and answer fixtures |

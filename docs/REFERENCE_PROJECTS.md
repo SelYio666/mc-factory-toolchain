@@ -27,7 +27,7 @@
 
 ## 下一步实现顺序
 
-1. 添加可配置的 `templates/neoforge-1.21.1` 生成器，先覆盖 Java 21、资源目录、数据生成和 GameTest 入口。
-2. 让模板的 GameTest 任务自动调用 `tools/gametest_report.py`，失败时阻断发布回执创建。
+1. 已添加 `tools/neoforge_template.py`，覆盖 Java 21、资源目录、数据生成和 GameTest 入口。
+2. 让生成项目的 GameTest 任务自动调用 `tools/gametest_report.py`，失败时阻断发布回执创建。
 3. 增加独立的 MMD 桥接命令，输出骨骼、材质、刚体、关节、IK 和动作数量清单。
 4. 增加 GeckoLib 可选导出适配器，并用同一套动画检查 Schema 验收导出结果。
