@@ -17,7 +17,7 @@
 
 - 发布回执已经预留 `gamecheck` 工件。`tools/gametest_report.py` 可以把 NeoForge 或 CI 的测试结果转换成带 SHA-256 的 `GAME_TEST_REPORT.json`，`tools/run_gametest.py` 负责执行外部 GameTest 任务并在命令失败后继续尝试生成报告。
 - 角色、武器、技能和动画检查复用了仓库现有 JSON Schema 的字段约束，避免把外部项目的运行时代码引入内容检查器。
-- PMX/VMD 素材审计保持独立。未来接入 MMD Tools 时，优先采用独立进程或命令行桥接，输出 `model_manifest.json` 后再交给核心工具链校验。
+- PMX/VMD 素材审计保持独立。新增的 `tools/model_manifest.py` 复用审计结果，输出骨骼、材质、刚体、关节、IK 和 VMD 动作轨道数量，不把 MMD Tools 源码写入 MIT 核心。
 
 ## 暂不直接复用
 
@@ -29,5 +29,5 @@
 
 1. 已添加 `tools/neoforge_template.py`，覆盖 Java 21、资源目录、数据生成和 GameTest 入口。
 2. 让生成项目的 GameTest 任务自动调用 `tools/run_gametest.py`，并用 `--require-gamecheck-pass` 在报告不是 `PASS` 时阻断发布回执创建。
-3. 增加独立的 MMD 桥接命令，输出骨骼、材质、刚体、关节、IK 和动作数量清单。
+3. 已添加 `tools/model_manifest.py`，输出 PMX/VMD 标准化模型清单，并在严格模式下阻断未解析或有审计问题的素材。
 4. 增加 GeckoLib 可选导出适配器，并用同一套动画检查 Schema 验收导出结果。

@@ -78,6 +78,7 @@ The live `send`, `collect`, and `review` operations require the external Foreman
 | `docs/OPERATIONS.md` | Live-operation setup, release receipts, and safety notes |
 | `docs/release_receipt.schema.json` | JSON Schema for portable release receipts |
 | `docs/gametest_report.schema.json` | JSON Schema for normalized GameTest evidence |
+| `docs/model_manifest.schema.json` | JSON Schema for PMX and VMD model manifests |
 | `docs/REFERENCE_PROJECTS.md` | Reusable upstream projects and license boundaries |
 
 ## Privacy and generated state

@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SelYio666/mc-factory-toolchain/blob/main/docs/model_manifest.schema.json",
+  "title": "MC-Factory model manifest",
+  "description": "Safe PMX and VMD counts derived from a source audit.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "generated_at", "source", "source_kind", "source_sha256", "audit", "files", "totals", "warnings", "content_sha256"],
+  "properties": {
+    "schema": {"const": "mc-factory.model-manifest.v1"},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "source": {"type": "string", "minLength": 1},
+    "source_kind": {"enum": ["directory", "zip"]},
+    "source_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["invalid_paths", "duplicate_paths", "duplicate_names", "missing_textures"],
+      "properties": {
+        "invalid_paths": {"type": "array", "items": {"type": "string"}},
+        "duplicate_paths": {"type": "array", "items": {"type": "string"}},
+        "duplicate_names": {"type": "array", "items": {"type": "object"}},
+        "missing_textures": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "kind", "size", "sha256", "parse_status"],
+        "properties": {
+          "path": {"type": "string", "minLength": 1},
+          "kind": {"enum": ["pmx", "pmd", "vmd"]},
+          "size": {"type": "integer", "minimum": 0},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "parse_status": {"enum": ["ok", "unsupported", "error"]},
+          "message": {"type": "string", "minLength": 1},
+          "stats": {"type": "object"}
+        }
+      }
+    },
+    "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model_files", "motion_files", "vertices", "triangles", "materials", "morphs", "bones", "ik_constraints", "rigid_bodies", "joints", "motion_records", "animation_tracks"],
+      "properties": {
+        "model_files": {"type": "integer", "minimum": 0},
+        "motion_files": {"type": "integer", "minimum": 0},
+        "vertices": {"type": "integer", "minimum": 0},
+        "triangles": {"type": "integer", "minimum": 0},
+        "materials": {"type": "integer", "minimum": 0},
+        "morphs": {"type": "integer", "minimum": 0},
+        "bones": {"type": "integer", "minimum": 0},
+        "ik_constraints": {"type": "integer", "minimum": 0},
+        "rigid_bodies": {"type": "integer", "minimum": 0},
+        "joints": {"type": "integer", "minimum": 0},
+        "motion_records": {"type": "integer", "minimum": 0},
+        "animation_tracks": {"type": "integer", "minimum": 0}
+      }
+    },
+    "warnings": {"type": "array", "items": {"type": "string"}},
+    "content_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

@@ -36,6 +36,19 @@ Keep credentials in the environment or a local secret manager. Do not put them i
 
 `produce.py` stops after writing a new plan until it receives `--approve`. The game step checks both free disk space and available memory when the host exposes a memory probe. The export command can enforce the source asset licence manifest by passing `--asset-root` and `--asset-manifest` together. A private asset, unknown licence, missing origin, unsafe path, or hash mismatch stops the export before the output directory is created. Pass `--source-audit` for a PMX or VMD package. The audit records file hashes and rejects unsafe paths, duplicate names, and missing texture references.
 
+## PMX and VMD model manifest
+
+Use `model_manifest.py` after the source audit when a package needs a compact, machine-readable inventory. The bridge reuses the audit hashes and safety checks, then parses PMX counts for vertices, triangles, materials, morphs, bones, IK constraints, rigid bodies, and joints. VMD files report motion records, animation tracks, and frame bounds. PMD files are recorded as unsupported so they cannot silently pass a strict manifest check.
+
+```powershell
+python -B -X utf8 tools\model_manifest.py `
+  D:\Minecraft\sources\character-pack.zip `
+  --output work\character-pack\model_manifest.json `
+  --strict
+```
+
+`--strict` returns code `2` for unsafe paths, duplicate files or names, missing textures, unsupported PMD files, and parse errors. The portable format is described in [`model_manifest.schema.json`](model_manifest.schema.json).
+
 The live commands intentionally require explicit approval and do not automatically retry or switch routes.
 
 Answer checks accept `[check:enemy]`, `[check:boss]`, `[check:chapter]`, `[check:vfx]`, `[check:character]`, `[check:weapon]`, `[check:skill]`, and `[check:animation]` prefixes. The last four use the repository schemas for character, weapon, skill, and animation reports.
