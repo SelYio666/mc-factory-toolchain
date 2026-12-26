@@ -12,6 +12,7 @@ This repository contains the v13.2 toolchain, the small validator modules it nee
 - Validate enemy, boss, chapter, and VFX answers
 - Apply balance ranges from the included reference table
 - Review and export accepted content into mod data
+- Produce, verify, and replay a SHA-256 release receipt
 - Run the offline test suite without external AI services
 
 ## Requirements
@@ -53,6 +54,13 @@ For a complete production run, review the generated plan first. Pass `--approve`
 python -B -X utf8 tools\produce.py VOLT-02 "雷暴高塔" volt --approve --source-audit D:\Minecraft\sources\volt.zip --no-game
 ```
 
+After export, save the review evidence in a receipt and verify it before publishing the mod.
+
+```powershell
+python -B -X utf8 tools\release_receipt.py create work\volt-02 work\volt-02\RELEASE_RECEIPT.json --export-dir work\volt-02\export
+python -B -X utf8 tools\release_receipt.py verify work\volt-02\RELEASE_RECEIPT.json
+```
+
 The live `send`, `collect`, and `review` operations require the external Foreman setup described in `docs\OPERATIONS.md`. Runtime paths are read from `FACTORY_*` environment variables. Add `--source-audit <directory-or-zip>` to an export when the batch uses external PMX or VMD sources.
 
 ## Layout
@@ -64,7 +72,8 @@ The live `send`, `collect`, and `review` operations require the external Foreman
 | `assets/balance.json` | Reference enemy balance table used by range checks |
 | `examples/pack-volt1/` | Reproducible plan and answer fixtures |
 | `examples/export-volt1/` | Reference exported mod data and particle textures |
-| `docs/OPERATIONS.md` | Live-operation setup and safety notes |
+| `docs/OPERATIONS.md` | Live-operation setup, release receipts, and safety notes |
+| `docs/release_receipt.schema.json` | JSON Schema for portable release receipts |
 
 ## Privacy and generated state
 

@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SelYio666/mc-factory-toolchain/blob/main/docs/release_receipt.schema.json",
+  "title": "MC-Factory release receipt",
+  "description": "Portable evidence record for a reviewed and exported MC-Factory batch.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "created_at",
+    "batch",
+    "plan",
+    "plan_fingerprints",
+    "answers",
+    "prompts",
+    "reviewer_jobs",
+    "models",
+    "credits",
+    "environment",
+    "content_sha256"
+  ],
+  "properties": {
+    "schema": {
+      "const": "mc-factory.release-receipt.v1"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "batch": {
+      "type": "string",
+      "minLength": 1
+    },
+    "plan": {
+      "$ref": "#/$defs/artifact"
+    },
+    "plan_fingerprints": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "answers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/answer"
+      }
+    },
+    "prompts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/artifact"
+      }
+    },
+    "reviewer_jobs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^job-[a-z0-9]+-[a-z0-9]+$"
+      }
+    },
+    "models": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "credits": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "export_report": {
+      "$ref": "#/$defs/artifact"
+    },
+    "asset_manifest": {
+      "$ref": "#/$defs/artifact"
+    },
+    "gamecheck": {
+      "$ref": "#/$defs/artifact"
+    },
+    "content_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "kind",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "plan",
+            "answer",
+            "acceptance",
+            "prompt",
+            "export_report",
+            "asset_manifest",
+            "gamecheck"
+          ]
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "ticket": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ticket",
+        "attempt",
+        "reviewer",
+        "plan_fingerprint",
+        "result",
+        "acceptance"
+      ],
+      "properties": {
+        "ticket": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reviewer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "plan_fingerprint": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "result": {
+          "$ref": "#/$defs/artifact"
+        },
+        "acceptance": {
+          "$ref": "#/$defs/artifact"
+        }
+      }
+    }
+  }
+}

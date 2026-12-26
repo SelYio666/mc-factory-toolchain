@@ -32,7 +32,39 @@ Keep credentials in the environment or a local secret manager. Do not put them i
 4. Send or submit local results.
 5. Collect and review results.
 6. Export only accepted content.
+7. Create and verify a release receipt.
 
 `produce.py` stops after writing a new plan until it receives `--approve`. The game step checks both free disk space and available memory when the host exposes a memory probe. The export command can enforce the source asset licence manifest by passing `--asset-root` and `--asset-manifest` together. A private asset, unknown licence, missing origin, unsafe path, or hash mismatch stops the export before the output directory is created. Pass `--source-audit` for a PMX or VMD package. The audit records file hashes and rejects unsafe paths, duplicate names, and missing texture references.
 
 The live commands intentionally require explicit approval and do not automatically retry or switch routes.
+
+## Release receipts
+
+A release receipt records the plan, accepted reviewer answers, prompt files, reviewer job IDs, model and credit metadata, optional export and game-check reports, and SHA-256 hashes for every recorded artifact. It makes a release review reproducible after the batch has left the active workspace.
+
+Create a receipt after the batch has been approved and exported.
+
+```powershell
+python -B -X utf8 tools\release_receipt.py create `
+  work\volt-02 `
+  work\volt-02\RELEASE_RECEIPT.json `
+  --export-dir work\volt-02\export `
+  --prompt work\volt-02\prompts\review.txt `
+  --reviewer-job job-example-1234 `
+  --model claude-opus-5.5 `
+  --credits 1.5 `
+  --environment '{"jdk":"21","minecraft":"1.21.1","neoforge":"21.1.268","mod_commit":"<commit>"}'
+```
+
+Use `verify` when you want both the receipt content hash and every referenced artifact checked. Use `replay` when you want the artifact replay result from a saved receipt.
+
+```powershell
+python -B -X utf8 tools\release_receipt.py verify work\volt-02\RELEASE_RECEIPT.json
+python -B -X utf8 tools\release_receipt.py replay work\volt-02\RELEASE_RECEIPT.json
+
+# These wrappers are equivalent for automation.
+python -B -X utf8 tools\verify_receipt.py work\volt-02\RELEASE_RECEIPT.json
+python -B -X utf8 tools\replay_receipt.py work\volt-02\RELEASE_RECEIPT.json
+```
+
+The portable format is described in [`release_receipt.schema.json`](release_receipt.schema.json). Paths in a receipt are absolute paths captured on the machine that created it. Copying a receipt to another machine requires copying the referenced artifacts to the same paths or adapting the paths and regenerating the receipt. A changed artifact or changed receipt content causes verification to fail.
